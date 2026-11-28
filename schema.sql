@@ -111,6 +111,8 @@ create table if not exists bookings (
   client_id     bigint not null references clients(id) on delete cascade,
   created_by_id integer not null references employees(id),  -- البائعة اللي فتحت الحجز
   service       text not null default '',                   -- وصف الخدمة / الرحلة
+  specialty     text not null default 'أخرى',               -- التخصص (عمرة/تذاكر/سياحة...)
+  trip_date     date,                                       -- تاريخ الرحلة (للتذكير)
   stage         booking_stage not null default 'preliminary',
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
@@ -126,6 +128,7 @@ create table if not exists payments (
   booking_id      bigint not null references bookings(id) on delete cascade,
   amount          numeric(12,2) not null,        -- المبلغ اللي خلصو الزبون
   cost            numeric(12,2) not null default 0,  -- التكلفة (باش يتحسب الربح)
+  method          text not null default 'cash',      -- طريقة الدفع: cash = الصندوق / bank = البنك
   receipt_number  text not null,                 -- رقم وصل الدفع
   recorded_by_id  integer not null references employees(id),  -- المحاسبة
   created_at      timestamptz not null default now()
@@ -199,6 +202,21 @@ create table if not exists settings (
   monthly_target  integer         -- هدف الشهر (NULL = غير مضبوط)
 );
 
+-- ---------- الأعباء / Expenses ----------
+
+create table if not exists expenses (
+  id             bigint generated always as identity primary key,
+  label          text not null,
+  category       text not null default '',
+  amount         numeric(12,2) not null,
+  method         text not null default 'cash'
+                 check (method in ('cash','bank')),
+  spent_on       date not null default current_date,
+  recorded_by_id integer not null references employees(id),
+  notes          text not null default '',
+  created_at     timestamptz not null default now()
+);
+
 -- ============================================================
 --  Row Level Security — سياسات مفتوحة لدور anon
 --  (شوف الملاحظة الأمنية في الأعلى: التحقق يتم في التطبيق)
@@ -212,15 +230,31 @@ alter table commissions   enable row level security;
 alter table notifications enable row level security;
 alter table reports       enable row level security;
 alter table settings      enable row level security;
+alter table expenses      enable row level security;
 
 do $$
 declare t text;
 begin
   foreach t in array array['employees','clients','bookings','payments',
-                           'commissions','notifications','reports','settings']
+                           'commissions','notifications','reports','settings','expenses']
   loop
     execute format('drop policy if exists anon_all on %I', t);
     execute format(
       'create policy anon_all on %I for all to anon, authenticated using (true) with check (true)', t);
   end loop;
 end $$;
+
+-- ============================================================
+--  صلاحيات الجداول لأدوار PostgREST (لازمة وإلا خطأ 401)
+-- ============================================================
+
+do $$
+declare t text;
+begin
+  foreach t in array array['employees','clients','bookings','payments',
+                           'commissions','notifications','reports','settings','expenses']
+  loop
+    execute format('grant all on table %I to anon, authenticated', t);
+  end loop;
+end $$;
+grant usage, select on all sequences in schema public to anon, authenticated;
