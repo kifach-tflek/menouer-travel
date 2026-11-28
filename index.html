@@ -154,6 +154,7 @@
     <div class="userrow">
       <span class="chip" id="hdr-user">—</span>
       <span class="chip sell hidden" id="hdr-sell">تبيع عند التعويض</span>
+      <button class="logout" id="btn-checkin" type="button" style="background:#16a34a">تسجيل حضوري</button>
       <button class="logout" id="btn-logout" type="button">خروج</button>
     </div>
   </header>
@@ -165,13 +166,71 @@
       <div class="kpis" id="dash-kpis"></div>
       <div class="card"><h3>مسار البيع</h3><div id="dash-pipeline"></div></div>
       <div class="card"><h3>أداء الموظفات هذا الشهر</h3><div id="dash-perf"></div></div>
+      <div class="card">
+        <h3>تقييم الموظفين — KPI حسب ISO</h3>
+        <div class="rowline"><label class="flabel" style="margin:0">الشهر</label><input id="kpi-month" class="finput" type="month" style="max-width:200px"><button class="btn small" type="button" id="btn-kpi-refresh">حساب التقييم</button></div>
+        <div id="kpi-body" style="margin-top:10px"></div>
+        <details style="margin-top:12px"><summary class="muted">إدخال الحضور / الغياب يدويا</summary>
+          <form id="form-attendance" style="margin-top:8px">
+            <label class="flabel">الموظفة</label><select id="att-emp" class="finput"></select>
+            <label class="flabel">التاريخ</label><input id="att-date" class="finput" type="date">
+            <label class="flabel">الحالة</label>
+            <select id="att-status" class="finput">
+              <option value="present">حاضرة</option>
+              <option value="late">حاضرة — متأخرة</option>
+              <option value="absent_justified">غياب بعذر (مبرر)</option>
+              <option value="absent_unjustified">غياب بلا عذر</option>
+              <option value="leave">عطلة</option>
+            </select>
+            <label class="flabel">دقائق التأخر (إذا متأخرة)</label><input id="att-late" class="finput" type="number" min="0" value="0">
+            <label class="flabel">ملاحظة</label><input id="att-note" class="finput" type="text">
+            <div class="form-btns"><button class="btn small" type="submit">حفظ الحضور</button></div>
+          </form>
+        </details>
+        <details style="margin-top:8px"><summary class="muted">تسجيل خطأ / ملاحظة جودة (ISO)</summary>
+          <form id="form-incident" style="margin-top:8px">
+            <label class="flabel">الموظفة</label><select id="inc-emp" class="finput"></select>
+            <label class="flabel">التاريخ</label><input id="inc-date" class="finput" type="date">
+            <label class="flabel">النوع</label>
+            <select id="inc-type" class="finput">
+              <option>خطأ في العمل</option><option>شكوى زبون</option><option>إهمال متابعة زبون</option><option>أخرى</option>
+            </select>
+            <label class="flabel">الخطورة</label>
+            <select id="inc-severity" class="finput">
+              <option value="light">خفيف</option><option value="medium">متوسط</option><option value="serious">خطير</option>
+            </select>
+            <label class="flabel">الوصف</label><input id="inc-desc" class="finput" type="text" required>
+            <div class="form-btns"><button class="btn small" type="submit">تسجيل الملاحظة</button></div>
+          </form>
+        </details>
+        <p class="muted">طريقة الحساب (النظام العادل): الخصم = قيمة الوقت الضائع فعليا بسعر ساعة الموظفة (الراتب ÷ (أيام عملها × 7.5))، مع 10 دقائق سماح للتأخر. البريما الخاصة (منحة الجودة): أي خطأ مسجل في الشهر ولا غياب بلا عذر = المنحة تتنحى كاملة أوتوماتيكيا. التقييم /100: مبيعات وربح 30 — حضور وانضباط 25 — اهتمام بالزبائن 20 — جودة ISO ‏25.</p>
+      </div>
+      <div class="card">
+        <h3>مؤشرات الجودة ISO والذكاء التسييري</h3>
+        <div id="iso-body"></div>
+      </div>
+      <div class="card">
+        <h3>لوحات الموظفين — مقارنة الشهر</h3>
+        <div class="rowline"><label class="flabel" style="margin:0">الشهر</label><input id="sd-month" class="finput" type="month" style="max-width:200px"><button class="btn small" type="button" id="btn-sd-refresh">تحديث</button></div>
+        <div id="sd-body" style="margin-top:8px"></div>
+      </div>
       <div class="card"><h3>زبائن «الأكثر أهمية» يستناو المتابعة</h3><div id="dash-top"></div></div>
       <div class="card"><h3>حجوزات عالقة (أكثر من 48 ساعة)</h3><div id="dash-stale"></div></div>
     </section>
 
     <!-- الزبائن -->
+    <section id="tab-mydash" class="tabview hidden">
+      <h2 class="viewtitle">لوحتي — أرقامي</h2>
+      <div class="rowline"><label class="flabel" style="margin:0">الشهر</label><input id="mydash-month" class="finput" type="month" style="max-width:200px"><button class="btn small" type="button" id="btn-mydash-refresh">تحديث</button></div>
+      <div id="mydash-body" style="margin-top:10px"></div>
+    </section>
+
     <section id="tab-clients" class="tabview hidden">
       <h2 class="viewtitle">سجل الزبائن</h2>
+      <div class="card" id="missions-card" style="border:1.5px solid var(--violet)">
+        <h3 style="margin-top:0">مهامي اليوم — رادار المتابعة الذكي</h3>
+        <div id="missions-body"></div>
+      </div>
       <div class="toolbar">
         <input id="client-search" class="finput" type="search" placeholder="ابحث بالاسم ولا الرقم...">
         <select id="client-filter" class="finput">
@@ -206,6 +265,36 @@
       <h2 class="viewtitle">دفعات بانتظار التسجيل</h2>
       <div id="payments-queue"></div>
       <div class="card"><h3>آخر الدفعات المسجلة</h3><div id="payments-recent"></div></div>
+      <div id="cash-alert" class="acct-only" style="display:none;background:#fef2f2;border:1.5px solid #dc2626;color:#991b1b;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:700"></div>
+      <div class="card acct-only">
+        <h3>تقارير المحاسبة المالية للمدير</h3>
+        <p class="muted">الأرقام تتحسب أوتوماتيكيا من الدفعات والمصاريف — ضغطة وحدة والتقرير يوصل للمدير بإشعار.</p>
+        <div class="btnrow" style="flex-wrap:wrap">
+          <button class="btn small" type="button" data-freport="daily">إرسال تقرير اليوم</button>
+          <button class="btn small" type="button" data-freport="weekly">إرسال التقرير الأسبوعي</button>
+          <button class="btn small" type="button" data-freport="half_monthly">إرسال التقرير النصف شهري</button>
+          <button class="btn small" type="button" data-freport="monthly">إرسال التقرير الشهري</button>
+        </div>
+        <div class="muted" id="fin-reports-status" style="margin-top:8px"></div>
+      </div>
+      <div class="card acct-only">
+        <div class="rowline"><h3 class="grow" style="margin:0">الفواتير</h3><button class="btn small" type="button" id="btn-new-invoice">+ فاتورة جديدة</button></div>
+        <div id="invoices-list" style="margin-top:8px"></div>
+      </div>
+      <div class="card acct-only">
+        <div class="rowline"><h3 class="grow" style="margin:0">الديون</h3><button class="btn small" type="button" id="btn-new-debt">+ دين جديد</button></div>
+        <div id="debts-summary" style="margin-top:8px"></div>
+        <div id="debts-list"></div>
+      </div>
+      <div class="card acct-only">
+        <h3>الرواتب والبوانتاج — آلة البصمة</h3>
+        <label class="flabel">تحميل ملف إكسال آلة البوانتاج بالبصمة (.xlsx / .xls)</label>
+        <input id="pay-file" class="finput" type="file" accept=".xlsx,.xls">
+        <div id="pointage-preview" style="margin-top:8px"></div>
+        <div class="rowline" style="margin-top:12px"><label class="flabel" style="margin:0">شهر الرواتب</label><input id="pay-month" class="finput" type="month" style="max-width:200px"><button class="btn small" type="button" id="btn-pay-refresh">حساب الرواتب</button></div>
+        <div id="payroll-body" style="margin-top:8px"></div>
+        <p class="muted">الصافي هنا داخلي ومبسط: الراتب الأساسي + البريما الخاصة + عمولات الشهر − خصم التأخر والغياب (بالنظام العادل). البيلتان الرسمي (CNAS/IRG) يبقى عند المحاسبة.</p>
+      </div>
       <div id="fin-dash">
         <div class="card">
           <h3>لوحة المالية — اختر الفترة</h3>
@@ -270,6 +359,8 @@
           <input id="set-bonus" class="finput" type="number" min="0" step="100">
           <label class="flabel">هدف الشهر (دج مبيعات) — اختياري</label>
           <input id="set-target" class="finput" type="number" min="0" step="1000">
+          <label class="flabel">عتبة تنبيه الصندوق (دج) — عند الوصول ليها يجي تنبيه للإرسال إلى البنك</label>
+          <input id="set-threshold" class="finput" type="number" min="0" step="10000">
           <div class="form-btns"><button class="btn" type="submit">حفظ الإعدادات</button></div>
           <p class="muted">حفظ النسبة يعاود حساب أي عمولة كانت تستنى.</p>
         </form>
@@ -459,9 +550,106 @@
   </div>
 </div>
 
+<div id="modal-invoice" class="modal hidden">
+  <div class="box">
+    <h3>فاتورة جديدة</h3>
+    <form id="form-invoice">
+      <label class="flabel">اسم الزبون / الشركة</label>
+      <input id="inv-client" class="finput" type="text" required>
+      <label class="flabel">معلومات الزبون (العنوان، NIF... — اختياري)</label>
+      <input id="inv-info" class="finput" type="text">
+      <label class="flabel">بيان الخدمة</label>
+      <input id="inv-desc" class="finput" type="text" required>
+      <label class="flabel">المبلغ خارج الرسم HT (دج)</label>
+      <input id="inv-ht" class="finput" type="number" min="0" step="any" required>
+      <label class="flabel">نسبة TVA %</label>
+      <input id="inv-tva" class="finput" type="number" min="0" step="any" value="19">
+      <label class="flabel">طريقة الدفع</label>
+      <select id="inv-method" class="finput">
+        <option value="cash">نقدا — الصندوق</option>
+        <option value="bank">بنك / تحويل / CCP</option>
+      </select>
+      <div class="form-btns">
+        <button class="btn" type="submit">إنشاء الفاتورة</button>
+        <button class="btn gray" type="button" data-close>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal-debt" class="modal hidden">
+  <div class="box">
+    <h3>دين جديد</h3>
+    <form id="form-debt">
+      <label class="flabel">نوع الدين</label>
+      <select id="debt-direction" class="finput">
+        <option value="receivable">دين لنا — زبون/جهة تدين للوكالة</option>
+        <option value="payable">دين علينا — الوكالة تدين لمورد/جهة</option>
+      </select>
+      <label class="flabel">الطرف (الاسم)</label>
+      <input id="debt-party" class="finput" type="text" required>
+      <label class="flabel">البيان</label>
+      <input id="debt-label" class="finput" type="text">
+      <label class="flabel">المبلغ الكلي (دج)</label>
+      <input id="debt-total" class="finput" type="number" min="0" step="any" required>
+      <label class="flabel">المسدد حتى الآن (دج)</label>
+      <input id="debt-paid" class="finput" type="number" min="0" step="any" value="0">
+      <label class="flabel">تاريخ الاستحقاق (اختياري — للتذكير)</label>
+      <input id="debt-due" class="finput" type="date">
+      <label class="flabel">ملاحظات</label>
+      <input id="debt-notes" class="finput" type="text">
+      <div class="form-btns">
+        <button class="btn" type="submit">حفظ الدين</button>
+        <button class="btn gray" type="button" data-close>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal-debtpay" class="modal hidden">
+  <div class="box">
+    <h3>تسجيل تسديد دين</h3>
+    <form id="form-debtpay">
+      <input id="debtpay-id" type="hidden">
+      <div class="muted" id="debtpay-info"></div>
+      <label class="flabel">مبلغ التسديد (دج)</label>
+      <input id="debtpay-amount" class="finput" type="number" min="0" step="any" required>
+      <div class="form-btns">
+        <button class="btn" type="submit">تأكيد التسديد</button>
+        <button class="btn gray" type="button" data-close>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal-satisfaction" class="modal hidden">
+  <div class="box">
+    <h3>رضا الزبون بعد الرحلة</h3>
+    <form id="form-satisfaction">
+      <input id="sat-booking" type="hidden">
+      <div class="muted" id="sat-info"></div>
+      <label class="flabel">تقييم الزبون للخدمة</label>
+      <select id="sat-rating" class="finput">
+        <option value="5">5 — ممتاز</option>
+        <option value="4">4 — جيد جدا</option>
+        <option value="3">3 — مقبول</option>
+        <option value="2">2 — ضعيف</option>
+        <option value="1">1 — سيء جدا</option>
+      </select>
+      <label class="flabel">ملاحظة الزبون</label>
+      <input id="sat-comment" class="finput" type="text">
+      <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="sat-complaint"> هذه شكوى رسمية (تتسجل كحالة جودة ISO)</label>
+      <div class="form-btns">
+        <button class="btn" type="submit">حفظ التقييم</button>
+        <button class="btn gray" type="button" data-close>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="modal-receipt" class="modal hidden">
   <div class="box">
-    <h3>وصل الدفع</h3>
+    <h3 id="receipt-title">وصل الدفع</h3>
     <div id="receipt-body"></div>
     <div class="form-btns">
       <button class="btn" type="button" id="btn-print-receipt">طباعة الوصل</button>
@@ -486,6 +674,7 @@
 
 <div id="toast" class="hidden"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -664,6 +853,8 @@ async function enterApp() {
   switchTab(isManager() ? "dashboard" : (me.role === "accounting" ? "payments" : (canSell() ? "clients" : "payments")));
   refreshNotifBadge();
   checkTripReminders();
+  checkAccountingReminders();
+  checkSmartAlerts();
 }
 
 /* ============================================================
@@ -671,6 +862,7 @@ async function enterApp() {
    ============================================================ */
 const TABS = [
   { id: "dashboard",     label: "لوحة القيادة", show: () => isManager() },
+  { id: "mydash",        label: "لوحتي",       show: () => !isManager() },
   { id: "clients",       label: "الزبائن",      show: () => true },
   { id: "bookings",      label: "الحجوزات",     show: () => true },
   { id: "payments",      label: "المحاسبة",     show: () => canAccount() || canSell() },
@@ -692,7 +884,7 @@ function switchTab(id) {
   $$(".tabview").forEach(v => v.classList.add("hidden"));
   $("#tab-" + id).classList.remove("hidden");
   $$("#main-nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-  ({ dashboard: renderDashboard, clients: renderClients, bookings: renderBookings,
+  ({ dashboard: renderDashboard, mydash: renderMyDash, clients: renderClients, bookings: renderBookings,
      payments: renderPayments, commissions: renderCommissions, reports: renderReports,
      notifications: renderNotifications, admin: renderAdmin }[id] || (() => {}))()
     .catch(err => toast(err.message));
@@ -724,6 +916,7 @@ function fillAssigneeSelect(sel, current) {
   sel.innerHTML = staff.map(e => `<option value="${e.id}" ${e.id === current ? "selected" : ""}>${esc(e.name)}</option>`).join("");
 }
 async function renderClients() {
+  renderMissions();
   const q = ($("#client-search").value || "").trim().toLowerCase();
   const f = $("#client-filter").value;
   cacheClients = await apiGet("clients?select=*&order=created_at.desc&limit=500");
@@ -836,12 +1029,13 @@ function bookingCard(b, actionsHtml) {
     <div class="muted" style="margin-top:5px">${esc(b.service || "")} <span class="badge b-int">${esc(b.specialty || "أخرى")}</span> — <span class="ltr">${esc(c.phone || "")}</span></div>
     <div class="muted">البائعة: ${esc(staffName(b.created_by_id))} — ${fmtDate(b.created_at)}</div>
     ${b.trip_date ? `<div class="muted">تاريخ الرحلة: <span class="ltr">${esc(b.trip_date)}</span></div>` : ""}
+    ${(b.satisfaction && b.satisfaction.length) ? `<div class="muted">رضا الزبون: ${b.satisfaction[0].rating}/5${b.satisfaction[0].is_complaint ? ' — <span style="color:#dc2626;font-weight:700">شكوى</span>' : ""}</div>` : ""}
     ${b.payments && b.payments.length ? `<div class="muted">الدفع: <span class="money">${fmt(b.payments[0].amount)}</span> — الربح: <span class="money">${fmt(Number(b.payments[0].amount) - Number(b.payments[0].cost || 0))}</span> — وصل رقم <span class="ltr">${esc(b.payments[0].receipt_number)}</span></div>` : ""}
     ${actionsHtml ? `<div class="rowline" style="margin-top:10px">${actionsHtml}</div>` : ""}
   </div>`;
 }
 async function loadBookingsJoined() {
-  cacheBookings = await apiGet("bookings?select=*,clients(first_name,last_name,phone,interest),payments(amount,cost,receipt_number,recorded_by_id,created_at,method)&order=created_at.desc&limit=500");
+  cacheBookings = await apiGet("bookings?select=*,clients(first_name,last_name,phone,interest),payments(amount,cost,receipt_number,recorded_by_id,created_at,method),satisfaction(rating,is_complaint)&order=created_at.desc&limit=500");
   return cacheBookings;
 }
 async function renderBookings() {
@@ -857,6 +1051,8 @@ async function renderBookings() {
       actions += `<button class="btn small" data-act="confirm" data-id="${b.id}">تأكيد البيع النهائي</button>`;
     if (b.stage === "confirmed" && b.trip_date)
       actions += `<button class="btn small green" data-act="waremind" data-id="${b.id}">تذكير واتساب بالرحلة</button>`;
+    if (b.stage === "confirmed" && b.trip_date && b.trip_date < finDateStr(new Date()) && !(b.satisfaction && b.satisfaction.length))
+      actions += `<button class="btn small secondary" data-act="satisf" data-id="${b.id}">تسجيل رضا الزبون</button>`;
     if (b.stage !== "confirmed" && b.stage !== "cancelled")
       actions += `<button class="btn small red" data-act="cancel" data-id="${b.id}">إلغاء الحجز</button>`;
     return bookingCard(b, actions);
@@ -868,6 +1064,11 @@ async function renderBookings() {
       if (btn.dataset.act === "pay") openPaymentModal(b);
       else if (btn.dataset.act === "confirm") { await confirmSale(b); renderBookings(); }
       else if (btn.dataset.act === "waremind") openWaModal("تذكير بالرحلة — رسالة جاهزة للزبون", waRemindMsg(b), (b.clients || {}).phone);
+      else if (btn.dataset.act === "satisf") {
+        $("#sat-booking").value = b.id;
+        $("#sat-info").textContent = fullName(b.clients || {}) + " — " + (b.service || "") + " — رحلة " + (b.trip_date || "");
+        openModal("#modal-satisfaction");
+      }
       else if (btn.dataset.act === "cancel") {
         if (!confirm("متأكد من إلغاء هذا الحجز؟")) return;
         await apiPatch("bookings?id=eq." + b.id, { stage: "cancelled", updated_at: new Date().toISOString() });
@@ -953,11 +1154,13 @@ function receiptHtml(p, b) {
   </div>`;
 }
 let lastReceiptHtml = "";
-function openReceipt(p, b) {
-  lastReceiptHtml = receiptHtml(p, b);
-  $("#receipt-body").innerHTML = lastReceiptHtml;
+function openPrintDoc(title, html) {
+  lastReceiptHtml = html;
+  $("#receipt-title").textContent = title;
+  $("#receipt-body").innerHTML = html;
   openModal("#modal-receipt");
 }
+function openReceipt(p, b) { openPrintDoc("وصل الدفع", receiptHtml(p, b)); }
 $("#btn-print-receipt").addEventListener("click", () => {
   $("#print-area").innerHTML = lastReceiptHtml;
   window.print();
@@ -986,6 +1189,707 @@ async function checkTripReminders() {
     refreshNotifBadge();
   } catch (e) { /* التذكير ما يوقفش الخدمة */ }
 }
+
+/* ============================================================
+   الفوترة — الديون — تقارير المحاسبة المالية — تنبيهات المحاسبة
+   ============================================================ */
+let cacheInvoices = [], cacheDebts = [];
+function invoiceHtml(inv) {
+  const tvaAmt = Math.round((Number(inv.amount_ttc) - Number(inv.amount_ht)) * 100) / 100;
+  const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #eee"><span style="color:#666">${k}</span><strong>${v}</strong></div>`;
+  return `<div style="direction:rtl;font-family:sans-serif;max-width:430px;margin:0 auto;border:2px solid #5b21b6;border-radius:12px;padding:18px;background:#fff">
+    <div style="text-align:center;border-bottom:1px dashed #999;padding-bottom:10px;margin-bottom:8px">
+      <div style="font-size:23px;font-weight:900;color:#5b21b6">منور ترافل</div>
+      <div style="letter-spacing:3px;font-size:12px;color:#444">MENOUER TRAVEL</div>
+      <div style="font-size:12px;color:#444">بن غازي، براقي، الجزائر — <span dir="ltr">0799 99 02 07</span> / <span dir="ltr">0660 13 03 45</span></div>
+      <div style="margin-top:7px;font-weight:800;font-size:16px">فاتورة — Facture</div>
+    </div>
+    ${row("رقم الفاتورة", '<span dir="ltr">' + esc(inv.number) + "</span>")}
+    ${row("التاريخ", fmtDate(inv.created_at))}
+    ${row("الزبون", esc(inv.client_name))}
+    ${inv.client_info ? row("معلومات الزبون", esc(inv.client_info)) : ""}
+    ${row("بيان الخدمة", esc(inv.description || ""))}
+    ${row("المبلغ خارج الرسم HT", fmt(Number(inv.amount_ht)))}
+    ${row("TVA " + esc(String(inv.tva_rate)) + "%", fmt(tvaAmt))}
+    <div style="text-align:center;margin:12px 0 4px"><div style="color:#666;font-size:13px">المبلغ الإجمالي TTC</div><div style="font-size:26px;font-weight:900;color:#5b21b6">${fmt(Number(inv.amount_ttc))}</div></div>
+    ${row("طريقة الدفع", inv.method === "bank" ? "بنك / تحويل" : "نقدا — الصندوق")}
+    ${row("حررت عند", esc(staffName(inv.issued_by_id)))}
+    <div style="text-align:center;color:#666;font-size:12px;margin-top:10px">شكرا لثقتكم</div>
+  </div>`;
+}
+async function renderInvoices() {
+  try {
+    cacheInvoices = await apiGet("invoices?select=*&order=created_at.desc&limit=50") || [];
+    $("#invoices-list").innerHTML = cacheInvoices.length ? cacheInvoices.map(inv => `
+      <div class="rowline" style="padding:7px 0;border-bottom:1px solid var(--border)">
+        <span class="ltr"><strong>${esc(inv.number)}</strong></span>
+        <span class="grow">${esc(inv.client_name)} — ${esc(inv.description || "")}</span>
+        <span class="muted">${fmtDate(inv.created_at)}</span>
+        <strong>${fmt(Number(inv.amount_ttc))}</strong>
+        <button class="btn small secondary" type="button" data-invprint="${inv.id}">طباعة</button>
+      </div>`).join("") : "<p class='muted'>لا توجد فواتير بعد.</p>";
+    $$("#invoices-list [data-invprint]").forEach(btn => btn.addEventListener("click", () => {
+      const inv = cacheInvoices.find(x => x.id === Number(btn.dataset.invprint));
+      if (inv) openPrintDoc("فاتورة " + inv.number, invoiceHtml(inv));
+    }));
+  } catch (e) { $("#invoices-list").innerHTML = "<p class='muted'>الفوترة تتفعل بعد تشغيل ترحيل المالية.</p>"; }
+}
+$("#btn-new-invoice").addEventListener("click", () => openModal("#modal-invoice"));
+$("#form-invoice").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    const year = new Date().getFullYear();
+    const sameYear = await apiGet("invoices?select=id&created_at=gte." + year + "-01-01T00:00:00");
+    const number = year + "-" + String((sameYear ? sameYear.length : 0) + 1).padStart(4, "0");
+    const ht = Number($("#inv-ht").value), tva = Number($("#inv-tva").value || 0);
+    const ttc = Math.round(ht * (1 + tva / 100) * 100) / 100;
+    const inv = await apiPost("invoices", {
+      number, client_name: $("#inv-client").value.trim(), client_info: $("#inv-info").value.trim(),
+      description: $("#inv-desc").value.trim(), amount_ht: ht, tva_rate: tva, amount_ttc: ttc,
+      method: $("#inv-method").value, issued_by_id: me.id
+    }, true);
+    toast("تخلقت الفاتورة " + number);
+    closeModal(ev.target); ev.target.reset(); $("#inv-tva").value = "19";
+    renderInvoices();
+    if (inv) openPrintDoc("فاتورة " + number, invoiceHtml(inv));
+  } catch (err) { toast(err.message); }
+});
+async function renderDebts() {
+  try {
+    cacheDebts = await apiGet("debts?select=*&order=created_at.desc&limit=200") || [];
+    const rem = d => Number(d.amount_total) - Number(d.amount_paid);
+    const recRem = cacheDebts.filter(d => d.direction === "receivable").reduce((s, d) => s + Math.max(0, rem(d)), 0);
+    const payRem = cacheDebts.filter(d => d.direction === "payable").reduce((s, d) => s + Math.max(0, rem(d)), 0);
+    $("#debts-summary").innerHTML = `<div class="rowline muted"><span>ديون لنا (باقي): <strong>${fmt(recRem)}</strong></span><span>ديون علينا (باقي): <strong>${fmt(payRem)}</strong></span></div>`;
+    const today = finDateStr(new Date());
+    const in2 = finDateStr(new Date(Date.now() + 2 * 864e5));
+    $("#debts-list").innerHTML = cacheDebts.length ? cacheDebts.map(d => {
+      const r = rem(d);
+      const dueBadge = r > 0 && d.due_date ? (d.due_date < today ? '<span class="badge b-canc">متأخر</span>' : (d.due_date <= in2 ? '<span class="badge b-pre">قريب الاستحقاق</span>' : "")) : "";
+      return `<div class="rowline" style="padding:7px 0;border-bottom:1px solid var(--border)">
+        <span class="badge ${d.direction === "receivable" ? "b-paid" : "b-conf"}">${d.direction === "receivable" ? "لنا" : "علينا"}</span>
+        <span class="grow"><strong>${esc(d.party_name)}</strong> ${esc(d.label || "")} ${dueBadge}<br>
+        <span class="muted">الكلي ${fmt(Number(d.amount_total))} — مسدد ${fmt(Number(d.amount_paid))} — <strong>الباقي ${fmt(r)}</strong>${d.due_date ? ' — الاستحقاق <span class="ltr">' + esc(d.due_date) + "</span>" : ""}</span></span>
+        ${r > 0 ? `<button class="btn small" type="button" data-debtpay="${d.id}">تسديد</button>` : '<span class="badge b-conf">مسدد</span>'}
+        ${(isManager() || d.recorded_by_id === me.id) ? `<button class="btn small red" type="button" data-debtdel="${d.id}">حذف</button>` : ""}
+      </div>`;
+    }).join("") : "<p class='muted'>لا توجد ديون مسجلة.</p>";
+    $$("#debts-list [data-debtpay]").forEach(btn => btn.addEventListener("click", () => {
+      const d = cacheDebts.find(x => x.id === Number(btn.dataset.debtpay));
+      if (!d) return;
+      $("#debtpay-id").value = d.id;
+      $("#debtpay-info").textContent = d.party_name + " — الباقي: " + fmt(Number(d.amount_total) - Number(d.amount_paid));
+      openModal("#modal-debtpay");
+    }));
+    $$("#debts-list [data-debtdel]").forEach(btn => btn.addEventListener("click", async () => {
+      if (!confirm("حذف هذا الدين نهائيا؟")) return;
+      try { await apiDelete("debts?id=eq." + btn.dataset.debtdel); toast("تحذف الدين"); renderDebts(); }
+      catch (err) { toast(err.message); }
+    }));
+  } catch (e) { $("#debts-list").innerHTML = "<p class='muted'>الديون تتفعل بعد تشغيل ترحيل المالية.</p>"; }
+}
+$("#btn-new-debt").addEventListener("click", () => openModal("#modal-debt"));
+$("#form-debt").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    await apiPost("debts", {
+      direction: $("#debt-direction").value, party_name: $("#debt-party").value.trim(),
+      label: $("#debt-label").value.trim(), amount_total: Number($("#debt-total").value),
+      amount_paid: Number($("#debt-paid").value || 0), due_date: $("#debt-due").value || null,
+      notes: $("#debt-notes").value.trim(), recorded_by_id: me.id
+    });
+    toast("تسجل الدين"); closeModal(ev.target); ev.target.reset(); $("#debt-paid").value = "0"; renderDebts();
+  } catch (err) { toast(err.message); }
+});
+$("#form-debtpay").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    const d = cacheDebts.find(x => x.id === Number($("#debtpay-id").value));
+    if (!d) throw new Error("الدين غير موجود");
+    const newPaid = Math.min(Number(d.amount_total), Number(d.amount_paid) + Number($("#debtpay-amount").value));
+    await apiPatch("debts?id=eq." + d.id, { amount_paid: newPaid });
+    toast("تسجل التسديد — الباقي: " + fmt(Number(d.amount_total) - newPaid));
+    closeModal(ev.target); ev.target.reset(); renderDebts();
+  } catch (err) { toast(err.message); }
+});
+function finPeriodRange(type) {
+  const now = new Date();
+  const start = new Date(now);
+  if (type === "daily") start.setHours(0, 0, 0, 0);
+  else if (type === "weekly") { start.setDate(start.getDate() - 6); start.setHours(0, 0, 0, 0); }
+  else if (type === "half_monthly") { start.setDate(now.getDate() <= 15 ? 1 : 16); start.setHours(0, 0, 0, 0); }
+  else { start.setDate(1); start.setHours(0, 0, 0, 0); }
+  return { from: start, to: now };
+}
+async function sendFinReport(type) {
+  const { from, to } = finPeriodRange(type);
+  const pays = (await apiGet("payments?select=*&order=created_at.desc&limit=1000") || [])
+    .filter(p => { const d = new Date(p.created_at); return d >= from && d <= to; });
+  const exps = (await apiGet("expenses?select=*&order=created_at.desc&limit=1000") || [])
+    .filter(x => { const d = new Date(String(x.spent_on) + "T12:00:00"); return d >= from && d <= to; });
+  const turnover = pays.reduce((s, p) => s + Number(p.amount), 0);
+  const profit = pays.reduce((s, p) => s + Number(p.amount) - Number(p.cost || 0), 0);
+  const expTotal = exps.reduce((s, x) => s + Number(x.amount), 0);
+  const label = PERIOD_LABEL[type] || type;
+  const notes = "تقرير مالي " + label + " من المحاسبة (" + staffName(me.id) + "): رقم الأعمال " + fmt(turnover) + " — مجموع الأرباح " + fmt(profit) + " — مجموع المصاريف " + fmt(expTotal) + " — الصافي " + fmt(profit - expTotal);
+  await apiPost("reports", {
+    author_employee_id: me.id, author_agent: null, period_type: type,
+    conversations: 0, qualified_requests: 0, sales_count: pays.length,
+    sales_amount: turnover, profit, expenses: expTotal, transfers: 0,
+    special_cases: "", notes
+  });
+  await notify(managers(), "report", notes, null, null);
+  toast("تبعث التقرير المالي " + label + " للمدير");
+  renderFinReportStatus();
+}
+$$("[data-freport]").forEach(btn => btn.addEventListener("click", async () => {
+  try { await sendFinReport(btn.dataset.freport); } catch (err) { toast(err.message); }
+}));
+async function renderFinReportStatus() {
+  const el = $("#fin-reports-status");
+  if (!el) return;
+  try {
+    const rows = await apiGet("reports?select=period_type,created_at,author_employee_id&order=created_at.desc&limit=100") || [];
+    const acctIds = staff.filter(e => e.role === "accounting").map(e => e.id);
+    const parts = [];
+    for (const t of ["daily", "weekly", "half_monthly", "monthly"]) {
+      const last = rows.find(r => r.period_type === t && acctIds.includes(r.author_employee_id));
+      parts.push((PERIOD_LABEL[t] || t) + ": " + (last ? fmtDate(last.created_at) : "لم يرسل بعد"));
+    }
+    el.textContent = "آخر إرسال — " + parts.join(" · ");
+  } catch (e) { el.textContent = ""; }
+}
+async function checkAccountingReminders() {
+  try {
+    if (!isManager() && me.role !== "accounting") return;
+    const today = finDateStr(new Date());
+    const already = async type => {
+      const rows = await apiGet("notifications?select=id,created_at&type=eq." + type + "&employee_id=eq." + me.id + "&order=created_at.desc&limit=5");
+      return (rows || []).some(n => String(n.created_at).slice(0, 10) === today);
+    };
+    const recipients = [...new Set([...staff.filter(e => e.role === "accounting").map(e => e.id), ...managers()])];
+    const pays = await apiGet("payments?select=amount,method&limit=1000") || [];
+    const exps = await apiGet("expenses?select=amount,method&limit=1000") || [];
+    const cashAll = pays.filter(p => p.method !== "bank").reduce((s, p) => s + Number(p.amount), 0)
+      - exps.filter(x => x.method !== "bank").reduce((s, x) => s + Number(x.amount), 0);
+    const thr = settings && settings.cash_alert_threshold != null ? Number(settings.cash_alert_threshold) : 500000;
+    if (cashAll >= thr && !(await already("cash_alert"))) {
+      await notify(recipients, "cash_alert", "تنبيه الصندوق: الرصيد النقدي وصل " + fmt(cashAll) + " (العتبة " + fmt(thr) + ") — لازم إرسال الأموال إلى الحساب البنكي لتفادي بقاء مبلغ كبير في الصندوق.", null, null);
+    }
+    const debts = await apiGet("debts?select=*&limit=200") || [];
+    const in2 = finDateStr(new Date(Date.now() + 2 * 864e5));
+    const due = debts.filter(d => (Number(d.amount_total) - Number(d.amount_paid)) > 0 && d.due_date && d.due_date <= in2);
+    if (due.length && !(await already("debt_alert"))) {
+      const tot = due.reduce((s, d) => s + (Number(d.amount_total) - Number(d.amount_paid)), 0);
+      await notify(recipients, "debt_alert", "تذكير ديون: " + due.length + " دين قريب/متأخر الاستحقاق بمجموع باقي " + fmt(tot) + " — أولها: " + due[0].party_name + " (استحقاق " + (due[0].due_date || "") + ").", null, null);
+    }
+    refreshNotifBadge();
+  } catch (e) { /* التنبيهات ما توقفش الخدمة */ }
+}
+
+/* ============================================================
+   الحضور (بوانتاج) — تقييم KPI — الرواتب
+   ============================================================ */
+$("#btn-checkin").addEventListener("click", async () => {
+  try {
+    const now = new Date();
+    const today = finDateStr(now);
+    const existing = await apiGet("attendance?select=id&employee_id=eq." + me.id + "&work_date=eq." + today);
+    if (existing && existing.length) { toast("حضورك تسجل اليوم من قبل"); return; }
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const late = Math.max(0, mins - 8 * 60 - 10);
+    await apiPost("attendance", {
+      employee_id: me.id, work_date: today, check_in: now.toISOString(),
+      late_minutes: late, status: late > 0 ? "late" : "present",
+      note: "تسجيل ذاتي من المنصة", recorded_by_id: me.id
+    });
+    toast(late > 0 ? "تسجل حضورك — تأخر " + late + " دقيقة (بعد السماح)" : "تسجل حضورك في الوقت — نهارك مبروك");
+  } catch (err) { toast(err.message); }
+});
+function schedDaysFor(role, y, m0, lastDay) {
+  let days = 0, sats = 0;
+  for (let d = 1; d <= lastDay; d++) {
+    const wd = new Date(y, m0, d).getDay();
+    if (wd === 5) continue;
+    if (wd === 6) { sats++; continue; }
+    days++;
+  }
+  return role === "accounting" ? days : days + Math.ceil(sats / 2);
+}
+function monthBounds(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  const first = ym + "-01";
+  const next = m === 12 ? (y + 1) + "-01-01" : y + "-" + String(m + 1).padStart(2, "0") + "-01";
+  const now = new Date();
+  const isCurrent = now.getFullYear() === y && (now.getMonth() + 1) === m;
+  const lastDay = isCurrent ? now.getDate() : new Date(y, m, 0).getDate();
+  return { y, m0: m - 1, first, next, lastDay };
+}
+function evalFigures(emp, ctx) {
+  const salary = emp.monthly_salary == null ? null : Number(emp.monthly_salary);
+  const hourly = salary != null && ctx.schedDays > 0 ? salary / (ctx.schedDays * 7.5) : null;
+  const deduction = hourly == null ? null : Math.round(hourly * (ctx.lateMin / 60) + hourly * 7.5 * (ctx.justAbs + ctx.unjustAbs));
+  const bonusBase = settings && settings.quality_bonus != null ? Number(settings.quality_bonus) : null;
+  const bonusLost = (ctx.light + ctx.medium + ctx.serious) > 0 || ctx.unjustAbs > 0;
+  const bonus = bonusBase == null ? null : (bonusLost ? 0 : bonusBase);
+  const target = settings && settings.monthly_target != null ? Number(settings.monthly_target) : null;
+  let salesScore = 0;
+  if (target && target > 0) salesScore = 30 * Math.min(1, ctx.salesAmount / target);
+  else if (ctx.maxSalesAmount > 0) salesScore = 30 * (ctx.salesAmount / ctx.maxSalesAmount);
+  const discScore = Math.max(0, 25 - ctx.lateMin * (2 / 60) - 8 * ctx.unjustAbs - 2 * ctx.justAbs);
+  const clientScore = 20 * Math.min(1, (ctx.clientsAdded + ctx.bookingsCreated) / 20);
+  const qualScore = Math.max(0, 25 - 5 * ctx.light - 10 * ctx.medium - 25 * ctx.serious);
+  const total = Math.round(salesScore + discScore + clientScore + qualScore);
+  return { salary, hourly, deduction, bonus, bonusBase, total,
+    scores: { sales: Math.round(salesScore), disc: Math.round(discScore), client: Math.round(clientScore), qual: Math.round(qualScore) } };
+}
+function gradeOf(t) { return t >= 85 ? "ممتاز" : t >= 70 ? "جيد جدا" : t >= 55 ? "جيد" : t >= 40 ? "مقبول" : "يحتاج متابعة"; }
+async function collectMonthCtx(ym) {
+  const b = monthBounds(ym);
+  const emps = (await apiGet("employees?select=*&active=eq.true&order=id.asc") || []).filter(e => e.role !== "manager");
+  const pays = (await apiGet("payments?select=amount,cost,created_at,bookings(created_by_id,stage)&order=created_at.desc&limit=1000") || [])
+    .filter(p => { const d = String(p.created_at).slice(0, 10); return d >= b.first && d < b.next && !isCancelled(p); });
+  const bookings = (await apiGet("bookings?select=created_by_id,created_at&limit=1000") || [])
+    .filter(x => { const d = String(x.created_at).slice(0, 10); return d >= b.first && d < b.next; });
+  const clients = (await apiGet("clients?select=created_by_id,created_at&limit=1000") || [])
+    .filter(x => { const d = String(x.created_at).slice(0, 10); return d >= b.first && d < b.next; });
+  let atts = [], incs = [];
+  try { atts = await apiGet("attendance?select=*&work_date=gte." + b.first + "&work_date=lt." + b.next + "&limit=1000") || []; } catch (e) {}
+  try { incs = await apiGet("incidents?select=*&incident_date=gte." + b.first + "&incident_date=lt." + b.next + "&limit=1000") || []; } catch (e) {}
+  const ctxBy = {};
+  let maxSalesAmount = 0;
+  for (const e of emps) {
+    const myPays = pays.filter(p => p.bookings && p.bookings.created_by_id === e.id);
+    const salesAmount = myPays.reduce((s, p) => s + Number(p.amount), 0);
+    if (salesAmount > maxSalesAmount) maxSalesAmount = salesAmount;
+    const myAtt = atts.filter(a => a.employee_id === e.id);
+    const myInc = incs.filter(i => i.employee_id === e.id);
+    ctxBy[e.id] = {
+      schedDays: schedDaysFor(e.role, b.y, b.m0, b.lastDay),
+      salesCount: myPays.length, salesAmount,
+      profit: myPays.reduce((s, p) => s + Number(p.amount) - Number(p.cost || 0), 0),
+      bookingsCreated: bookings.filter(x => x.created_by_id === e.id).length,
+      clientsAdded: clients.filter(x => x.created_by_id === e.id).length,
+      lateMin: myAtt.reduce((s, a) => s + Number(a.late_minutes || 0), 0),
+      justAbs: myAtt.filter(a => a.status === "absent_justified").length,
+      unjustAbs: myAtt.filter(a => a.status === "absent_unjustified").length,
+      light: myInc.filter(i => i.severity === "light").length,
+      medium: myInc.filter(i => i.severity === "medium").length,
+      serious: myInc.filter(i => i.severity === "serious").length,
+      maxSalesAmount: 0
+    };
+  }
+  for (const e of emps) ctxBy[e.id].maxSalesAmount = maxSalesAmount;
+  return { emps, ctxBy, bounds: b };
+}
+async function renderKpi() {
+  const body = $("#kpi-body");
+  if (!body) return;
+  const inp = $("#kpi-month");
+  if (inp && !inp.value) inp.value = finDateStr(new Date()).slice(0, 7);
+  const ym = (inp && inp.value) || finDateStr(new Date()).slice(0, 7);
+  try {
+    const { emps, ctxBy } = await collectMonthCtx(ym);
+    const opts = emps.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join("");
+    const attSel = $("#att-emp"), incSel = $("#inc-emp");
+    if (attSel) attSel.innerHTML = opts;
+    if (incSel) incSel.innerHTML = opts;
+    body.innerHTML = emps.length ? emps.map(e => {
+      const c = ctxBy[e.id], f = evalFigures(e, c);
+      return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px">
+        <div class="rowline"><strong class="grow">${esc(e.name)}</strong><span class="muted">${esc(e.job_title || ROLE_LABEL[e.role] || "")}</span>
+        <span class="badge ${f.total >= 70 ? "b-conf" : f.total >= 55 ? "b-paid" : "b-canc"}">${gradeOf(f.total)} — ${f.total}/100</span></div>
+        <div class="rowline muted" style="margin-top:6px;flex-wrap:wrap;gap:6px 14px">
+          <span>مبيعات: ${c.salesCount} (${fmt(c.salesAmount)})</span><span>الربح المحقق: ${fmt(c.profit)}</span>
+          <span>زبائن جدد: ${c.clientsAdded}</span><span>حجوزات فتحتها: ${c.bookingsCreated}</span>
+          <span>التأخر: ${c.lateMin} د</span><span>غياب: مبرر ${c.justAbs} / بلا عذر ${c.unjustAbs}</span>
+          <span>أخطاء ISO: خفيف ${c.light} / متوسط ${c.medium} / خطير ${c.serious}</span>
+          <span>أيام العمل المحتسبة: ${c.schedDays}</span>
+        </div>
+        <div class="rowline" style="margin-top:6px;flex-wrap:wrap;gap:6px 14px">
+          <span>الخصم: <strong>${f.deduction == null ? "الراتب غير مضبوط" : fmt(f.deduction)}</strong></span>
+          <span>البريما الخاصة: <strong>${f.bonus == null ? "غير مضبوطة في الإدارة" : fmt(f.bonus)}</strong></span>
+          <span class="muted">النقاط — مبيعات ${f.scores.sales}/30 · انضباط ${f.scores.disc}/25 · زبائن ${f.scores.client}/20 · جودة ${f.scores.qual}/25</span>
+        </div>
+      </div>`;
+    }).join("") : "<p class='muted'>لا توجد موظفات.</p>";
+  } catch (err) { body.innerHTML = "<p class='muted'>التقييم يتفعل بعد تشغيل ترحيل KPI: " + esc(err.message) + "</p>"; }
+}
+$("#btn-kpi-refresh") && $("#btn-kpi-refresh").addEventListener("click", () => renderKpi());
+$("#form-attendance").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    const empId = Number($("#att-emp").value), date = $("#att-date").value;
+    if (!date) throw new Error("اختر التاريخ");
+    const body = {
+      employee_id: empId, work_date: date, late_minutes: Number($("#att-late").value || 0),
+      status: $("#att-status").value, note: $("#att-note").value.trim(), recorded_by_id: me.id
+    };
+    const existing = await apiGet("attendance?select=id&employee_id=eq." + empId + "&work_date=eq." + date);
+    if (existing && existing.length) await apiPatch("attendance?id=eq." + existing[0].id, body);
+    else await apiPost("attendance", body);
+    toast("تحفظت حالة الحضور"); renderKpi(); renderPayroll();
+  } catch (err) { toast(err.message); }
+});
+$("#form-incident").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    await apiPost("incidents", {
+      employee_id: Number($("#inc-emp").value), incident_date: $("#inc-date").value || finDateStr(new Date()),
+      type: $("#inc-type").value, severity: $("#inc-severity").value,
+      description: $("#inc-desc").value.trim(), recorded_by_id: me.id
+    });
+    toast("تسجلت ملاحظة الجودة"); ev.target.reset(); renderKpi();
+  } catch (err) { toast(err.message); }
+});
+
+/* ---------- استيراد بوانتاج آلة البصمة (Excel) ---------- */
+let pointageParsed = [];
+function parsePointage(rows) {
+  let nameCol = -1, dateCol = -1, timeCol = -1, startRow = 0;
+  const isTimeStr = v => typeof v === "string" && /^\d{1,2}:\d{2}/.test(v.trim());
+  const isDateStr = v => typeof v === "string" && /\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(v);
+  for (let i = 0; i < Math.min(6, rows.length); i++) {
+    (rows[i] || []).forEach((c, j) => {
+      const s = String(c == null ? "" : c).toLowerCase();
+      if (/name|nom|الاسم|employee|user/.test(s)) nameCol = j;
+      if (/date|التاريخ|day|jour/.test(s)) dateCol = j;
+      if (/time|heure|الوقت|check|pointage|clock/.test(s)) timeCol = j;
+    });
+    if (nameCol >= 0 && (dateCol >= 0 || timeCol >= 0)) { startRow = i + 1; break; }
+  }
+  const out = [];
+  for (let i = startRow; i < rows.length; i++) {
+    const r = rows[i] || [];
+    let name = nameCol >= 0 ? String(r[nameCol] == null ? "" : r[nameCol]).trim() : "";
+    if (!name) for (const c of r) { if (typeof c === "string" && c.trim() && !isDateStr(c) && !isTimeStr(c) && isNaN(Number(c))) { name = c.trim(); break; } }
+    if (!name) continue;
+    let dateStr = null, timeStr = null;
+    const cells = (dateCol >= 0 || timeCol >= 0) ? [r[dateCol], r[timeCol]] : r;
+    for (const c of cells) {
+      if (c == null) continue;
+      if (c instanceof Date) {
+        if (!dateStr) dateStr = finDateStr(c);
+        if (!timeStr && (c.getHours() || c.getMinutes())) timeStr = String(c.getHours()).padStart(2, "0") + ":" + String(c.getMinutes()).padStart(2, "0");
+      } else if (typeof c === "string") {
+        const dm = c.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/) || c.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (dm && !dateStr) dateStr = dm[1].length === 4 ? dm[1] + "-" + dm[2].padStart(2, "0") + "-" + dm[3].padStart(2, "0") : dm[3] + "-" + dm[2].padStart(2, "0") + "-" + dm[1].padStart(2, "0");
+        const tm = c.match(/(\d{1,2}):(\d{2})/);
+        if (tm && !timeStr) timeStr = tm[1].padStart(2, "0") + ":" + tm[2];
+      } else if (typeof c === "number" && c > 0 && c < 1 && !timeStr) {
+        const mins = Math.round(c * 24 * 60);
+        timeStr = String(Math.floor(mins / 60)).padStart(2, "0") + ":" + String(mins % 60).padStart(2, "0");
+      }
+    }
+    if (dateStr && timeStr) out.push({ name, date: dateStr, time: timeStr });
+  }
+  return out;
+}
+function renderPointagePreview() {
+  const box = $("#pointage-preview");
+  if (!box) return;
+  if (!pointageParsed.length) { box.innerHTML = "<p class='muted'>الملف تقرا بصح ما تلقاوش سطور حضور مفهومة (الاسم + التاريخ + الوقت). تأكد بلي الملف هو تصدير آلة البصمة.</p>"; return; }
+  const byName = {};
+  pointageParsed.forEach(p => { byName[p.name] = byName[p.name] || new Set(); byName[p.name].add(p.date); });
+  const empOpts = staff.filter(e => e.role !== "manager").map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join("");
+  box.innerHTML = `<p class="muted">تلقاو ${pointageParsed.length} سطر حضور. ربط كل اسم من الآلة بموظفة في المنصة، ومن بعد اضغط استيراد:</p>` +
+    Object.entries(byName).map(([n, days]) => `
+      <div class="rowline" style="padding:6px 0;border-bottom:1px solid var(--border)">
+        <span class="grow"><strong>${esc(n)}</strong> <span class="muted">${days.size} يوم حضور</span></span>
+        <select class="finput" style="max-width:220px" data-map-name="${esc(n)}"><option value="">— تجاهل —</option>${empOpts}</select>
+      </div>`).join("") +
+    `<div class="form-btns"><button class="btn small" type="button" id="btn-import-pointage">استيراد الحضور إلى المنصة</button></div>`;
+  $("#btn-import-pointage").addEventListener("click", importPointage);
+}
+async function importPointage() {
+  try {
+    const mapping = {};
+    $$("#pointage-preview [data-map-name]").forEach(sel => { if (sel.value) mapping[sel.dataset.mapName] = Number(sel.value); });
+    if (!Object.keys(mapping).length) { toast("اربط اسم واحد على الأقل بموظفة"); return; }
+    const earliest = {};
+    pointageParsed.forEach(p => {
+      const empId = mapping[p.name];
+      if (!empId) return;
+      const key = empId + "|" + p.date;
+      if (!earliest[key] || p.time < earliest[key]) earliest[key] = p.time;
+    });
+    let inserted = 0, updated = 0, skipped = 0;
+    for (const [key, time] of Object.entries(earliest)) {
+      const [empId, date] = key.split("|");
+      const [hh, mm] = time.split(":").map(Number);
+      const late = Math.max(0, hh * 60 + mm - 8 * 60 - 10);
+      const existing = await apiGet("attendance?select=id,status,late_minutes&employee_id=eq." + empId + "&work_date=eq." + date);
+      if (existing && existing.length) {
+        if (["absent_justified", "absent_unjustified", "leave"].includes(existing[0].status)) { skipped++; continue; }
+        await apiPatch("attendance?id=eq." + existing[0].id, {
+          check_in: date + "T" + time + ":00", late_minutes: Math.min(Number(existing[0].late_minutes || 0) || late, late) || late,
+          status: late > 0 ? "late" : "present", note: "استيراد آلة البصمة"
+        });
+        updated++;
+      } else {
+        await apiPost("attendance", {
+          employee_id: Number(empId), work_date: date, check_in: date + "T" + time + ":00",
+          late_minutes: late, status: late > 0 ? "late" : "present",
+          note: "استيراد آلة البصمة", recorded_by_id: me.id
+        });
+        inserted++;
+      }
+    }
+    toast("الاستيراد كمل: " + inserted + " يوم جديد، " + updated + " تحديث، " + skipped + " متجاوز (غياب مسجل يدويا)");
+    renderPayroll(); renderKpi();
+  } catch (err) { toast(err.message); }
+}
+$("#pay-file") && $("#pay-file").addEventListener("change", async ev => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  if (typeof XLSX === "undefined") { toast("مكتبة قراءة الإكسال ما تحملتش — تأكد من الإنترنت وعاود"); return; }
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: "array", cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true });
+    pointageParsed = parsePointage(rows);
+    renderPointagePreview();
+  } catch (err) { toast("ما قدرتش نقرا الملف: " + err.message); }
+});
+
+/* ---------- الرواتب ---------- */
+function payslipHtml(e, c, f, commSum, ym) {
+  const net = (f.salary || 0) + (f.bonus || 0) + commSum - (f.deduction || 0);
+  const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #eee"><span style="color:#666">${k}</span><strong>${v}</strong></div>`;
+  return `<div style="direction:rtl;font-family:sans-serif;max-width:430px;margin:0 auto;border:2px solid #5b21b6;border-radius:12px;padding:18px;background:#fff">
+    <div style="text-align:center;border-bottom:1px dashed #999;padding-bottom:10px;margin-bottom:8px">
+      <div style="font-size:23px;font-weight:900;color:#5b21b6">منور ترافل</div>
+      <div style="letter-spacing:3px;font-size:12px;color:#444">MENOUER TRAVEL</div>
+      <div style="margin-top:7px;font-weight:800;font-size:16px">وصل راتب — Bulletin de paie (داخلي)</div>
+    </div>
+    ${row("الموظفة", esc(e.name))}
+    ${row("المنصب", esc(e.job_title || ROLE_LABEL[e.role] || ""))}
+    ${row("الشهر", '<span dir="ltr">' + esc(ym) + "</span>")}
+    ${row("الراتب الأساسي", fmt(f.salary || 0))}
+    ${row("أيام العمل المحتسبة", String(c.schedDays))}
+    ${row("التأخر في الشهر", c.lateMin + " دقيقة")}
+    ${row("الغياب", "مبرر " + c.justAbs + " — بلا عذر " + c.unjustAbs)}
+    ${row("خصم التأخر والغياب", "− " + fmt(f.deduction || 0))}
+    ${row("البريما الخاصة", "+ " + fmt(f.bonus || 0))}
+    ${row("عمولات الشهر", "+ " + fmt(commSum))}
+    <div style="text-align:center;margin:12px 0 4px"><div style="color:#666;font-size:13px">الصافي المستحق</div><div style="font-size:26px;font-weight:900;color:#5b21b6">${fmt(net)}</div></div>
+    <div style="text-align:center;color:#666;font-size:12px;margin-top:10px">وصل داخلي مبسط — البيلتان الرسمي (CNAS/IRG) عند المحاسبة</div>
+    <div style="margin-top:16px;color:#444;font-size:13px">توقيع الإدارة: ........................</div>
+  </div>`;
+}
+let payrollCache = { emps: [], ctxBy: {}, commBy: {}, ym: "" };
+async function renderPayroll() {
+  const bodyEl = $("#payroll-body");
+  if (!bodyEl) return;
+  const inp = $("#pay-month");
+  if (inp && !inp.value) inp.value = finDateStr(new Date()).slice(0, 7);
+  const ym = (inp && inp.value) || finDateStr(new Date()).slice(0, 7);
+  try {
+    const { emps, ctxBy, bounds } = await collectMonthCtx(ym);
+    const comms = (await apiGet("commissions?select=employee_id,amount,created_at&limit=1000") || [])
+      .filter(x => { const d = String(x.created_at).slice(0, 10); return d >= bounds.first && d < bounds.next && x.amount != null; });
+    const commBy = {};
+    comms.forEach(x => { commBy[x.employee_id] = (commBy[x.employee_id] || 0) + Number(x.amount); });
+    payrollCache = { emps, ctxBy, commBy, ym };
+    bodyEl.innerHTML = emps.length ? `<table class="btable"><tr><th>الموظفة</th><th>الأساسي</th><th>الخصم</th><th>البريما</th><th>العمولات</th><th>الصافي</th><th></th></tr>` +
+      emps.map(e => {
+        const c = ctxBy[e.id], f = evalFigures(e, c), comm = commBy[e.id] || 0;
+        const net = f.salary == null ? null : (f.salary || 0) + (f.bonus || 0) + comm - (f.deduction || 0);
+        return `<tr><td>${esc(e.name)}</td><td class="money">${f.salary == null ? "غير مضبوط" : fmt(f.salary)}</td><td class="money">${f.deduction == null ? "—" : fmt(f.deduction)}</td><td class="money">${f.bonus == null ? "—" : fmt(f.bonus)}</td><td class="money">${fmt(comm)}</td><td class="money"><strong>${net == null ? "—" : fmt(net)}</strong></td><td>${net == null ? "" : `<button class="btn small secondary" type="button" data-payslip="${e.id}">وصل الراتب</button>`}</td></tr>`;
+      }).join("") + "</table>" : "<p class='muted'>لا توجد موظفات.</p>";
+    $$("#payroll-body [data-payslip]").forEach(btn => btn.addEventListener("click", () => {
+      const e = payrollCache.emps.find(x => x.id === Number(btn.dataset.payslip));
+      if (!e) return;
+      const c = payrollCache.ctxBy[e.id], f = evalFigures(e, c);
+      openPrintDoc("وصل راتب — " + e.name, payslipHtml(e, c, f, payrollCache.commBy[e.id] || 0, payrollCache.ym));
+    }));
+  } catch (err) { bodyEl.innerHTML = "<p class='muted'>الرواتب تتفعل بعد تشغيل ترحيل KPI: " + esc(err.message) + "</p>"; }
+}
+$("#btn-pay-refresh") && $("#btn-pay-refresh").addEventListener("click", () => renderPayroll());
+
+/* ============================================================
+   رادار المتابعة (مهامي اليوم) — مؤشرات ISO — تنبيهات ذكية — رضا الزبائن
+   ============================================================ */
+async function renderMissions() {
+  const card = $("#missions-card"), body = $("#missions-body");
+  if (!card || !body) return;
+  if (isManager()) { card.style.display = "none"; return; }
+  card.style.display = "";
+  try {
+    await loadBookingsJoined();
+    const clients = await apiGet("clients?select=*&assigned_employee_id=eq." + me.id + "&limit=500") || [];
+    const now = Date.now(), today = finDateStr(new Date());
+    const tomorrow = finDateStr(new Date(now + 864e5));
+    const mine = cacheBookings.filter(b => b.created_by_id === me.id);
+    const stale = mine.filter(b => b.stage === "preliminary" && (now - new Date(b.created_at).getTime()) > 48 * 3600e3);
+    const paidWait = mine.filter(b => b.stage === "paid");
+    const bookedClientIds = new Set(cacheBookings.filter(b => b.stage !== "cancelled").map(b => b.client_id));
+    const topClients = clients.filter(c => c.priority === "top" && !bookedClientIds.has(c.id)).slice(0, 5);
+    const trips = mine.filter(b => b.stage === "confirmed" && b.trip_date && (b.trip_date === today || b.trip_date === tomorrow));
+    const waBtn = phone => phone ? `<a class="btn small green" target="_blank" rel="noopener" href="https://wa.me/${waPhone(phone)}">واتساب</a>` : "";
+    const sec = (title, items) => items.length ? `<div style="margin-top:8px"><strong>${title} (${items.length})</strong>${items.join("")}</div>` : "";
+    body.innerHTML =
+      sec("حجوزات أولية عالقة أكثر من 48 ساعة — تابعيها اليوم", stale.slice(0, 5).map(b => `<div class="rowline" style="padding:5px 0;border-bottom:1px solid var(--border)"><span class="grow">${esc(fullName(b.clients || {}))} — ${esc(b.service || "")}</span>${waBtn((b.clients || {}).phone)}</div>`)) +
+      sec("دفعات مسجلة تستنى تأكيدك للبيع النهائي", paidWait.slice(0, 5).map(b => `<div class="rowline" style="padding:5px 0;border-bottom:1px solid var(--border)"><span class="grow">${esc(fullName(b.clients || {}))} — ${esc(b.service || "")}</span><span class="muted">من تبويب الحجوزات: تأكيد البيع النهائي</span></div>`)) +
+      sec("زبائن «الأكثر أهمية» بلا حجز — اتصلي بيهم", topClients.map(c => `<div class="rowline" style="padding:5px 0;border-bottom:1px solid var(--border)"><span class="grow">${esc(fullName(c))} — ${esc(c.interest || "")}</span>${waBtn(c.phone)}</div>`)) +
+      sec("رحلات زبائنك اليوم/غدا", trips.map(b => `<div class="rowline" style="padding:5px 0;border-bottom:1px solid var(--border)"><span class="grow">${esc(fullName(b.clients || {}))} — ${esc(b.service || "")} — ${esc(b.trip_date)}</span><button class="btn small green" type="button" data-mtrip="${b.id}">تذكير واتساب</button></div>`)) ||
+      "<p class='muted'>ما عندك حتى مهمة عاجلة — نهارك مرتب. كملي متابعة زبائنك من السجل.</p>";
+    $$("#missions-body [data-mtrip]").forEach(btn => btn.addEventListener("click", () => {
+      const b = cacheBookings.find(x => x.id === Number(btn.dataset.mtrip));
+      if (b) openWaModal("تذكير بالرحلة — رسالة جاهزة للزبون", waRemindMsg(b), (b.clients || {}).phone);
+    }));
+  } catch (e) { body.innerHTML = "<p class='muted'>الرادار ما قدرش يتحمل درك.</p>"; }
+}
+async function renderIsoIndicators() {
+  const el = $("#iso-body");
+  if (!el) return;
+  try {
+    const ym = finDateStr(new Date()).slice(0, 7);
+    const b = monthBounds(ym);
+    const allBookings = await apiGet("bookings?select=stage,created_at&limit=1000") || [];
+    const active = allBookings.filter(x => x.stage !== "cancelled");
+    const conv = active.length ? Math.round(100 * allBookings.filter(x => x.stage === "confirmed").length / active.length) : 0;
+    let satHtml = "<span>رضا الزبائن: لا تقييمات هذا الشهر بعد</span>";
+    try {
+      const sats = (await apiGet("satisfaction?select=rating,is_complaint,created_at&limit=500") || []).filter(s => String(s.created_at).slice(0, 10) >= b.first && String(s.created_at).slice(0, 10) < b.next);
+      if (sats.length) {
+        const avg = (sats.reduce((s, x) => s + Number(x.rating), 0) / sats.length).toFixed(1);
+        satHtml = `<span>رضا الزبائن: <strong>${avg}/5</strong> (${sats.length} تقييم — شكاوى: ${sats.filter(s => s.is_complaint).length})</span>`;
+      }
+    } catch (e) { satHtml = "<span>رضا الزبائن: يتفعل بعد ترحيل الجودة</span>"; }
+    let incHtml = "";
+    try {
+      const incs = (await apiGet("incidents?select=severity,closed,incident_date&limit=500") || []).filter(i => i.incident_date >= b.first && i.incident_date < b.next);
+      const open = incs.filter(i => !i.closed);
+      incHtml = `<span>حالات جودة هذا الشهر: ${incs.length} (مفتوحة: ${open.length} — خطيرة مفتوحة: ${open.filter(i => i.severity === "serious").length})</span>`;
+    } catch (e) {}
+    const yest = finDateStr(new Date(Date.now() - 864e5));
+    const reps = await apiGet("reports?select=author_employee_id,period_type,created_at&limit=200") || [];
+    const expected = staff.filter(e => e.role !== "manager");
+    const submitted = new Set(reps.filter(r => r.period_type === "daily" && String(r.created_at).slice(0, 10) === yest).map(r => r.author_employee_id));
+    const compHtml = `<span>تقارير البارح اليومية: <strong>${expected.filter(e => submitted.has(e.id)).length}/${expected.length}</strong> أرسلو</span>`;
+    const pays = (await apiGet("payments?select=amount,cost,created_at,bookings(stage)&limit=1000") || []).filter(p => { const d = String(p.created_at).slice(0, 10); return d >= b.first && d < b.next && !isCancelled(p); });
+    const monthProfit = pays.reduce((s, p) => s + Number(p.amount) - Number(p.cost || 0), 0);
+    const prelim = allBookings.filter(x => x.stage === "preliminary").length;
+    const avgProfit = pays.length ? monthProfit / pays.length : 0;
+    const forecast = Math.round(monthProfit + prelim * avgProfit * (conv / 100));
+    el.innerHTML = `<div class="rowline muted" style="flex-wrap:wrap;gap:6px 16px">
+      <span>نسبة التحويل (حجز ← بيع مؤكد): <strong>${conv}%</strong></span>${satHtml}${incHtml}${compHtml}
+      <span>ربح الشهر حتى الآن: <strong>${fmt(monthProfit)}</strong></span>
+      <span>المتوقع نهاية الشهر: <strong>${fmt(forecast)}</strong> (الربح الحالي + ${prelim} حجز أولي × متوسط الربح × نسبة التحويل)</span>
+    </div>`;
+  } catch (err) { el.innerHTML = "<p class='muted'>المؤشرات ما تحملتش: " + esc(err.message) + "</p>"; }
+}
+async function checkSmartAlerts() {
+  try {
+    const today = finDateStr(new Date());
+    const rows = await apiGet("bookings?select=*,clients(first_name,last_name,phone),payments(created_at),satisfaction(id)&order=created_at.desc&limit=500") || [];
+    const d1 = finDateStr(new Date(Date.now() - 864e5)), d3 = finDateStr(new Date(Date.now() - 3 * 864e5));
+    const postTrip = rows.filter(b => b.stage === "confirmed" && b.trip_date && b.trip_date <= d1 && b.trip_date >= d3 && !(b.satisfaction && b.satisfaction.length));
+    for (const b of postTrip) {
+      const seen = await apiGet("notifications?select=id&type=eq.post_trip&booking_id=eq." + b.id + "&limit=1");
+      if (seen && seen.length) continue;
+      await notify([...new Set([b.created_by_id, ...managers()])], "post_trip", "ما بعد الرحلة: الزبون " + fullName(b.clients || {}) + " (" + (b.service || "") + ") رجع من رحلتو (" + b.trip_date + ") — اتصلي بيه، سجلي رضاه من تبويب الحجوزات، وابعثيلو عرض جديد.", b.id, b.client_id);
+    }
+    const stuck = rows.filter(b => b.stage === "paid" && b.payments && b.payments[0] && (Date.now() - new Date(b.payments[0].created_at).getTime()) > 24 * 3600e3);
+    for (const b of stuck) {
+      const seen = await apiGet("notifications?select=id,created_at&type=eq.paid_stuck&booking_id=eq." + b.id + "&order=created_at.desc&limit=1");
+      if (seen && seen.length && String(seen[0].created_at).slice(0, 10) === today) continue;
+      await notify([...new Set([b.created_by_id, ...managers()])], "paid_stuck", "تنبيه تشغيلي: دفع الزبون " + fullName(b.clients || {}) + " (" + (b.service || "") + ") تسجل من أكثر من 24 ساعة والبيع النهائي ما تأكدش — أكدوه ولا راجعو المحاسبة.", b.id, b.client_id);
+    }
+    refreshNotifBadge();
+  } catch (e) { /* صامت */ }
+}
+function blankStaffDash() {
+  return { sales: 0, salesCount: 0, profit: 0, received: { interested: 0, very_interested: 0, top: 0 }, portfolio: { interested: 0, very_interested: 0, top: 0 }, waiting: 0, following: 0, dueComm: 0, waitingList: [] };
+}
+async function collectStaffDash(ym) {
+  const b = monthBounds(ym);
+  const pays = (await apiGet("payments?select=amount,cost,created_at,bookings(created_by_id,stage)&limit=1000") || [])
+    .filter(p => { const d = String(p.created_at).slice(0, 10); return d >= b.first && d < b.next && !isCancelled(p); });
+  const clients = await apiGet("clients?select=*&limit=1000") || [];
+  const comms = await apiGet("commissions?select=employee_id,amount,status&limit=1000") || [];
+  const totalProfit = pays.reduce((s, p) => s + Number(p.amount) - Number(p.cost || 0), 0);
+  const per = {};
+  const get = id => per[id] || (per[id] = blankStaffDash());
+  pays.forEach(p => { if (!p.bookings) return; const g = get(p.bookings.created_by_id); g.sales += Number(p.amount); g.salesCount++; g.profit += Number(p.amount) - Number(p.cost || 0); });
+  clients.forEach(c => {
+    const d = String(c.created_at).slice(0, 10);
+    if (d >= b.first && d < b.next && c.created_by_id) { const g = get(c.created_by_id); if (g.received[c.priority] != null) g.received[c.priority]++; }
+    if (c.assigned_employee_id) {
+      const g = get(c.assigned_employee_id);
+      if (g.portfolio[c.priority] != null) g.portfolio[c.priority]++;
+      if (c.follow_status === "new") { g.waiting++; if (g.waitingList.length < 5) g.waitingList.push(c); }
+      if (c.follow_status === "following") g.following++;
+    }
+  });
+  comms.forEach(x => { if (x.status === "due" && x.amount != null) get(x.employee_id).dueComm += Number(x.amount); });
+  return { per, totalProfit, bounds: b };
+}
+async function renderMyDash() {
+  const body = $("#mydash-body");
+  if (!body) return;
+  const inp = $("#mydash-month");
+  if (inp && !inp.value) inp.value = finDateStr(new Date()).slice(0, 7);
+  const ym = (inp && inp.value) || finDateStr(new Date()).slice(0, 7);
+  try {
+    const { per, totalProfit } = await collectStaffDash(ym);
+    const g = per[me.id] || blankStaffDash();
+    const pct = totalProfit > 0 ? Math.round(100 * g.profit / totalProfit) : 0;
+    const classRows = ["interested", "very_interested", "top"].map(k => `<tr><td>${PRIORITY_LABEL[k]}</td><td class="money">${g.received[k]}</td><td class="money">${g.portfolio[k]}</td></tr>`).join("");
+    body.innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><div class="num">${fmt(g.sales)}</div><div class="lbl">مبيعاتي (${g.salesCount} بيع)</div></div>
+        <div class="kpi"><div class="num">${fmt(g.profit)}</div><div class="lbl">الأرباح اللي حققتها</div></div>
+        <div class="kpi"><div class="num">${pct}%</div><div class="lbl">نسبتي من أرباح الوكالة</div></div>
+        <div class="kpi"><div class="num">${fmt(g.dueComm)}</div><div class="lbl">عمولاتي المستحقة</div></div>
+      </div>
+      <div class="card"><h3>الزبائن حسب التصنيف</h3>
+        <table class="btable"><tr><th>التصنيف</th><th>استقبلت هذا الشهر</th><th>محفظتي الحالية (مسندين لي)</th></tr>${classRows}</table>
+      </div>
+      <div class="card"><h3>زبائن في انتظار المتابعة: ${g.waiting}</h3>
+        <p class="muted">قيد المتابعة حاليا: ${g.following} — بدلي الجدد لمتابعة ولا بيع من سجل الزبائن.</p>
+        ${g.waitingList.map(c => `<div class="rowline" style="padding:5px 0;border-bottom:1px solid var(--border)"><span class="grow">${esc(fullName(c))} — ${esc(c.interest || "")}</span><span class="badge">${PRIORITY_LABEL[c.priority] || ""}</span>${c.phone ? `<a class="btn small green" target="_blank" rel="noopener" href="https://wa.me/${waPhone(c.phone)}">واتساب</a>` : ""}</div>`).join("")}
+      </div>`;
+  } catch (err) { body.innerHTML = "<p class='muted'>" + esc(err.message) + "</p>"; }
+}
+$("#btn-mydash-refresh") && $("#btn-mydash-refresh").addEventListener("click", () => renderMyDash());
+async function renderStaffDash() {
+  const el = $("#sd-body");
+  if (!el) return;
+  const inp = $("#sd-month");
+  if (inp && !inp.value) inp.value = finDateStr(new Date()).slice(0, 7);
+  const ym = (inp && inp.value) || finDateStr(new Date()).slice(0, 7);
+  try {
+    const { per, totalProfit } = await collectStaffDash(ym);
+    const emps = staff.filter(e => e.role !== "manager");
+    el.innerHTML = `<table class="btable"><tr><th>الموظفة</th><th>المبيعات (عدد)</th><th>الربح</th><th>% من الربح</th><th>استقبلت (مهتم/جدا/أهمية)</th><th>في انتظار المتابعة</th></tr>` +
+      emps.map(e => {
+        const g = per[e.id] || blankStaffDash();
+        const pct = totalProfit > 0 ? Math.round(100 * g.profit / totalProfit) : 0;
+        return `<tr><td>${esc(e.name)}</td><td class="money">${fmt(g.sales)} (${g.salesCount})</td><td class="money">${fmt(g.profit)}</td><td class="money">${pct}%</td><td class="money">${g.received.interested}/${g.received.very_interested}/${g.received.top}</td><td class="money">${g.waiting}</td></tr>`;
+      }).join("") +
+      `</table><p class="muted">مجموع أرباح الوكالة في الشهر: ${fmt(totalProfit)}</p>`;
+  } catch (err) { el.innerHTML = "<p class='muted'>" + esc(err.message) + "</p>"; }
+}
+$("#btn-sd-refresh") && $("#btn-sd-refresh").addEventListener("click", () => renderStaffDash());
+$("#form-satisfaction").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try {
+    const b = cacheBookings.find(x => x.id === Number($("#sat-booking").value));
+    if (!b) throw new Error("الحجز غير موجود");
+    const rating = Number($("#sat-rating").value);
+    const complaint = $("#sat-complaint").checked;
+    const comment = $("#sat-comment").value.trim();
+    await apiPost("satisfaction", { booking_id: b.id, client_id: b.client_id, rating, comment, is_complaint: complaint, recorded_by_id: me.id });
+    if (complaint || rating <= 2) {
+      await apiPost("incidents", { employee_id: b.created_by_id, incident_date: finDateStr(new Date()), type: "شكوى زبون", severity: complaint ? "medium" : "light", description: "تقييم زبون " + rating + "/5 على حجز " + (b.service || "") + " — " + comment, recorded_by_id: me.id });
+      await notify(managers(), "quality", "حالة جودة: تقييم " + rating + "/5" + (complaint ? " (شكوى رسمية)" : "") + " على حجز " + fullName(b.clients || {}) + " — البائعة: " + staffName(b.created_by_id), b.id, b.client_id);
+    }
+    toast("تسجل رضا الزبون"); closeModal(ev.target); ev.target.reset(); renderBookings();
+  } catch (err) { toast(err.message); }
+});
 /* ============================================================
    المحاسبة — تسجيل الدفعات
    ============================================================ */
@@ -1044,7 +1948,9 @@ async function renderPayments() {
     const p = cachePayments.find(x => x.id === Number(btn.dataset.receipt));
     if (p) openReceipt(p, p.bookings || {});
   }));
+  if (canAccount()) { renderInvoices(); renderDebts(); renderFinReportStatus(); renderPayroll(); }
   const finBox = $("#fin-dash");
+  $$(".acct-only").forEach(el => { if (el.id !== "cash-alert") el.style.display = canAccount() ? "" : "none"; });
   if (canAccount()) {
     finBox.classList.remove("hidden");
     cachePaymentsAll = await apiGet("payments?select=*,bookings(service,specialty,created_by_id,stage)&order=created_at.desc&limit=1000");
@@ -1128,6 +2034,7 @@ function renderFinance() {
     finCard("wallet", "الأرباح في الصندوق", cashProfit - expCash, "ربح الدفعات النقدية − الأعباء النقدية") +
     finCard("percent", "الأرباح في البنك", bankProfit - expBank, "ربح الدفعات البنكية − الأعباء البنكية") +
     finCard("receipt", "مجموع الأعباء", expCash + expBank, "نقدا " + fmt(expCash) + " — بنك " + fmt(expBank)) +
+    finCard("profit", "صافي الربح بعد الأعباء", profit - (expCash + expBank), "مجموع الأرباح − مجموع الأعباء في الفترة") +
     finWide("pie", "مجموع الأرباح حسب التخصص", specTable(v => v.p)) +
     finWide("layers", "رقم الأعمال حسب كل تخصص", specTable(v => v.t)) +
     finWide("users", "رقم الأعمال ومجموع الأرباح حسب كل موظف", empTable);
@@ -1142,6 +2049,16 @@ function renderFinance() {
     try { await apiDelete("expenses?id=eq." + btn.dataset.expDel); toast("تحذف العبء"); renderPayments(); }
     catch (err) { toast(err.message); }
   }));
+  const thr = settings && settings.cash_alert_threshold != null ? Number(settings.cash_alert_threshold) : 500000;
+  const cashAllTime = cachePaymentsAll.filter(p => !isCancelled(p) && (p.method || "cash") === "cash").reduce((s, p) => s + Number(p.amount), 0)
+    - cacheExpenses.filter(e => e.method === "cash").reduce((s, e) => s + Number(e.amount), 0);
+  const ca = $("#cash-alert");
+  if (ca) {
+    if (cashAllTime >= thr) {
+      ca.style.display = "";
+      ca.textContent = "تنبيه الصندوق: الرصيد النقدي وصل " + fmt(cashAllTime) + " (العتبة " + fmt(thr) + ") — لازم إرسال الأموال إلى الحساب البنكي لتفادي بقاء مبلغ كبير في الصندوق.";
+    } else ca.style.display = "none";
+  }
 }
 function finDateStr(d) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -1256,7 +2173,7 @@ async function renderReports() {
       <div class="rowline muted" style="margin-top:6px">
         <span>محادثات: ${r.conversations}</span><span>طلبات مؤهلة: ${r.qualified_requests}</span>
         <span>مبيعات: ${r.sales_count} (${fmt(r.sales_amount)})</span>
-        <span>الربح: ${fmt(r.profit)}</span><span>تحويلات: ${r.transfers}</span>
+        <span>الربح: ${fmt(r.profit)}</span><span>المصاريف: ${fmt(r.expenses || 0)}</span><span>تحويلات: ${r.transfers}</span>
       </div>
       ${r.special_cases ? `<p class="muted" style="margin:6px 0 0">حالات خاصة: ${esc(r.special_cases)}</p>` : ""}
       ${r.notes ? `<p class="muted" style="margin:4px 0 0">${esc(r.notes)}</p>` : ""}
@@ -1329,6 +2246,9 @@ async function renderDashboard() {
   const stale = cacheBookings.filter(b => (b.stage === "preliminary" || b.stage === "paid") && new Date(b.created_at).getTime() < cutoff);
   $("#dash-stale").innerHTML = stale.length ? stale.map(b => bookingCard(b, "")).join("")
     : "<p class='muted'>لا توجد حجوزات عالقة.</p>";
+  renderKpi();
+  renderIsoIndicators();
+  renderStaffDash();
 }
 
 /* ============================================================
@@ -1340,13 +2260,15 @@ async function renderAdmin() {
   $("#set-rate").value = settings.commission_rate == null ? "" : settings.commission_rate;
   $("#set-bonus").value = settings.quality_bonus == null ? "" : settings.quality_bonus;
   $("#set-target").value = settings.monthly_target == null ? "" : settings.monthly_target;
-  const all = await apiGet("employees?select=id,name,role,job_title,can_sell,active&order=id.asc");
+  $("#set-threshold").value = settings.cash_alert_threshold == null ? 500000 : settings.cash_alert_threshold;
+  const all = await apiGet("employees?select=id,name,role,job_title,can_sell,active,monthly_salary&order=id.asc");
   $("#accounts-list").innerHTML = all.map(e => `
     <div class="rowline" style="padding:9px 0; border-bottom:1px solid var(--border)">
       <span class="grow"><strong>${esc(e.name)}</strong> <span class="muted">${esc(e.job_title || ROLE_LABEL[e.role] || "")}</span>
       ${e.can_sell ? '<span class="badge b-paid">تبيع عند التعويض</span>' : ""}${e.active ? "" : '<span class="badge b-canc">موقوف</span>'}</span>
       ${e.role === "accounting" ? `<button class="btn small secondary" data-sell="${e.id}" data-val="${e.can_sell ? "0" : "1"}">${e.can_sell ? "إيقاف البيع" : "تفعيل البيع عند التعويض"}</button>` : ""}
       <button class="btn small ${e.active ? "red" : "green"}" data-active="${e.id}" data-val="${e.active ? "0" : "1"}">${e.active ? "توقيف" : "تفعيل"}</button>
+      <span class="muted">الراتب الشهري:</span><input type="number" class="finput" style="max-width:120px" id="sal-${e.id}" value="${e.monthly_salary == null ? "" : e.monthly_salary}" placeholder="دج"><button class="btn small secondary" type="button" data-salary="${e.id}">حفظ الراتب</button>
     </div>`).join("");
   $$("#accounts-list [data-sell]").forEach(btn => btn.addEventListener("click", async () => {
     try {
@@ -1362,6 +2284,13 @@ async function renderAdmin() {
       await loadStaff(); toast("تبدلت حالة الحساب"); renderAdmin();
     } catch (err) { toast(err.message); }
   }));
+  $$("#accounts-list [data-salary]").forEach(btn => btn.addEventListener("click", async () => {
+    try {
+      const v = $("#sal-" + btn.dataset.salary).value;
+      await apiPatch("employees?id=eq." + btn.dataset.salary, { monthly_salary: v === "" ? null : Number(v) });
+      toast("تحفظ الراتب الشهري");
+    } catch (err) { toast(err.message); }
+  }));
 }
 $("#form-settings").addEventListener("submit", async ev => {
   ev.preventDefault();
@@ -1369,7 +2298,8 @@ $("#form-settings").addEventListener("submit", async ev => {
     commission_base: $("#set-base").value,
     commission_rate: $("#set-rate").value === "" ? null : Number($("#set-rate").value),
     quality_bonus: $("#set-bonus").value === "" ? null : Number($("#set-bonus").value),
-    monthly_target: $("#set-target").value === "" ? null : Number($("#set-target").value)
+    monthly_target: $("#set-target").value === "" ? null : Number($("#set-target").value),
+    cash_alert_threshold: $("#set-threshold").value === "" ? 500000 : Number($("#set-threshold").value)
   };
   try {
     await apiPatch("settings?id=eq.1", body);
