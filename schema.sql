@@ -186,6 +186,7 @@ create table if not exists reports (
   sales_amount        numeric(12,2) not null default 0,
   profit              numeric(12,2) not null default 0,
   transfers           integer not null default 0,
+  expenses            numeric(12,2) not null default 0,  -- مجموع المصاريف (تقارير المحاسبة المالية)
   special_cases       text not null default '',
   notes               text not null default '',
   created_at          timestamptz not null default now()
@@ -199,7 +200,8 @@ create table if not exists settings (
                   check (commission_base in ('profit', 'amount')),
   commission_rate numeric(5,2),   -- النسبة % (NULL = غير مضبوطة)
   quality_bonus   integer,        -- منحة الجودة (NULL = غير مضبوطة)
-  monthly_target  integer         -- هدف الشهر (NULL = غير مضبوط)
+  monthly_target  integer,        -- هدف الشهر (NULL = غير مضبوط)
+  cash_alert_threshold numeric(12,2) not null default 500000  -- عتبة تنبيه الصندوق (دج)
 );
 
 -- ---------- الأعباء / Expenses ----------
@@ -217,6 +219,35 @@ create table if not exists expenses (
   created_at     timestamptz not null default now()
 );
 
+-- ---------- الفواتير والديون / Invoices & Debts ----------
+
+create table if not exists invoices (
+  id           bigserial primary key,
+  number       text not null,
+  booking_id   bigint references bookings(id) on delete set null,
+  client_name  text not null,
+  client_info  text not null default '',
+  description  text not null default '',
+  amount_ht    numeric(12,2) not null default 0,
+  tva_rate     numeric(5,2) not null default 19,
+  amount_ttc   numeric(12,2) not null default 0,
+  method       text not null default 'cash',
+  issued_by_id int references employees(id),
+  created_at   timestamptz not null default now()
+);
+create table if not exists debts (
+  id             bigserial primary key,
+  direction      text not null check (direction in ('receivable','payable')),
+  party_name     text not null,
+  label          text not null default '',
+  amount_total   numeric(12,2) not null default 0,
+  amount_paid    numeric(12,2) not null default 0,
+  due_date       date,
+  notes          text not null default '',
+  recorded_by_id int references employees(id),
+  created_at     timestamptz not null default now()
+);
+
 -- ============================================================
 --  Row Level Security — سياسات مفتوحة لدور anon
 --  (شوف الملاحظة الأمنية في الأعلى: التحقق يتم في التطبيق)
@@ -231,12 +262,14 @@ alter table notifications enable row level security;
 alter table reports       enable row level security;
 alter table settings      enable row level security;
 alter table expenses      enable row level security;
+alter table invoices      enable row level security;
+alter table debts         enable row level security;
 
 do $$
 declare t text;
 begin
   foreach t in array array['employees','clients','bookings','payments',
-                           'commissions','notifications','reports','settings','expenses']
+                           'commissions','notifications','reports','settings','expenses','invoices','debts']
   loop
     execute format('drop policy if exists anon_all on %I', t);
     execute format(
@@ -252,9 +285,66 @@ do $$
 declare t text;
 begin
   foreach t in array array['employees','clients','bookings','payments',
-                           'commissions','notifications','reports','settings','expenses']
+                           'commissions','notifications','reports','settings','expenses','invoices','debts']
   loop
     execute format('grant all on table %I to anon, authenticated', t);
   end loop;
 end $$;
 grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- ============================================================
+--  إضافة KPI والرواتب (2026-11-28): راتب شهري + حضور + أخطاء ISO
+-- ============================================================
+alter table employees add column if not exists monthly_salary numeric(12,2);
+create table if not exists attendance (
+  id             bigserial primary key,
+  employee_id    int not null references employees(id),
+  work_date      date not null,
+  check_in       timestamptz,
+  late_minutes   int not null default 0,
+  status         text not null default 'present'
+                 check (status in ('present','late','absent_justified','absent_unjustified','leave')),
+  note           text not null default '',
+  recorded_by_id int references employees(id),
+  created_at     timestamptz not null default now(),
+  unique (employee_id, work_date)
+);
+create table if not exists incidents (
+  id             bigserial primary key,
+  employee_id    int not null references employees(id),
+  incident_date  date not null default current_date,
+  type           text not null default 'خطأ',
+  severity       text not null default 'light' check (severity in ('light','medium','serious')),
+  description    text not null default '',
+  recorded_by_id int references employees(id),
+  created_at     timestamptz not null default now()
+);
+alter table attendance enable row level security;
+alter table incidents  enable row level security;
+drop policy if exists anon_all on attendance;
+create policy anon_all on attendance for all to anon, authenticated using (true) with check (true);
+drop policy if exists anon_all on incidents;
+create policy anon_all on incidents for all to anon, authenticated using (true) with check (true);
+grant all on attendance, incidents to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- ============================================================
+--  إضافة الجودة ISO (2026-11-28): رضا الزبائن + إجراءات تصحيحية
+-- ============================================================
+create table if not exists satisfaction (
+  id             bigserial primary key,
+  booking_id     bigint references bookings(id) on delete set null,
+  client_id      bigint references clients(id) on delete set null,
+  rating         int not null check (rating between 1 and 5),
+  comment        text not null default '',
+  is_complaint   boolean not null default false,
+  recorded_by_id int references employees(id),
+  created_at     timestamptz not null default now()
+);
+alter table satisfaction enable row level security;
+drop policy if exists anon_all on satisfaction;
+create policy anon_all on satisfaction for all to anon, authenticated using (true) with check (true);
+grant all on satisfaction to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+alter table incidents add column if not exists action_taken text not null default '';
+alter table incidents add column if not exists closed boolean not null default false;
