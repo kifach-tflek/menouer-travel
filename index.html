@@ -265,6 +265,12 @@
       <div class="card">
         <div class="rowline"><span class="grow muted">كامل عروض الوكالة بتفاصيلها: المورد، مبلغ الشراء، مبلغ البيع والفائدة. الموظف يتصل بالمورد للتأكيد ويحجز مكانا لزبونه من هنا.</span><button class="btn" type="button" id="btn-offer-add">+ إضافة عرض</button></div>
         <div class="rowline" style="margin-top:8px"><input id="offers-search" class="finput grow" type="search" placeholder="ابحث في العروض (الاسم، المورد، التصنيف)…"><label class="muted" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="offers-active-only" checked> النشطة فقط</label></div>
+        <div class="rowline" style="margin-top:8px;flex-wrap:wrap;gap:6px">
+          <button class="btn small" type="button" data-of-kind="all">كامل العروض</button>
+          <button class="btn small secondary" type="button" data-of-kind="own">عروض الوكالة — برامجنا الخاصة</button>
+          <button class="btn small secondary" type="button" data-of-kind="partner">العروض العامة — الشركاء (إيميلات، مواقع، رسائل)</button>
+          <select id="offers-cat" class="finput" style="max-width:200px" aria-label="التصنيف"><option value="">كل التصنيفات</option></select>
+        </div>
         <div id="offers-body" style="overflow-x:auto;margin-top:8px"></div>
       </div>
     </section>
@@ -704,16 +710,23 @@
         <option value="تأشيرات">تأشيرات</option>
         <option value="أخرى" selected>أخرى</option>
       </select>
+      <label class="flabel">نوع العرض</label>
+      <select id="of-kind" class="finput">
+        <option value="own">عرض الوكالة — برنامجنا الخاص</option>
+        <option value="partner" selected>عرض عام — شريك/مورد (وصلنا بإيميل، موقع، رسالة…)</option>
+      </select>
       <label class="flabel">المورد / الممول</label>
       <input id="of-supplier" class="finput" type="text" placeholder="اسم الوكالة الشريكة أو المورد">
       <label class="flabel">هاتف المورد (واتساب)</label>
       <input id="of-phone" class="finput" type="tel" placeholder="مثال: 0550 00 00 00">
       <label class="flabel">مبلغ الشراء (الصافي من المورد)</label>
       <input id="of-buy" class="finput" type="number" min="0" step="any">
-      <label class="flabel">مبلغ البيع (للزبون)</label>
+      <label class="flabel">مبلغ البيع (للزبون) — للتأشيرات: يتحسب وحدو = الشراء + 500</label>
       <input id="of-sell" class="finput" type="number" min="0" step="any">
       <label class="flabel">التواريخ / مدة العرض</label>
       <input id="of-dates" class="finput" type="text" placeholder="مثال: الانطلاق 11 ديسمبر — العرض صالح حتى 30 نوفمبر">
+      <label class="flabel">تاريخ الرحلة / نهاية صلاحية العرض (كي يفوت، يتعطل العرض ويخرج من الجدول وحدو)</label>
+      <input id="of-expires" class="finput" type="date">
       <label class="flabel">الأماكن المتوفرة (اختياري)</label>
       <input id="of-places" class="finput" type="text" placeholder="مثال: 8 أماكن">
       <label class="flabel">التفاصيل الضرورية (واش يشمل العرض، الشروط…)</label>
@@ -3620,14 +3633,31 @@ $("#btn-read-all").addEventListener("click", async () => {
    الرئيسية — صفحة الانطلاق لكل حساب: قيادة عامة + إشعارات + تنقل
    ============================================================ */
 let cacheOffers = [];
+let offersKindFilter = "all";
 async function renderOffers() {
   const body = $("#offers-body");
   if (!body) return;
   try { cacheOffers = await apiGet("offers?select=*&order=created_at.desc&limit=500") || []; }
   catch (e) { body.innerHTML = "<p class='muted'>تعذر تحميل العروض.</p>"; return; }
+  const todayStr = finDateStr(new Date());
+  for (const o of cacheOffers) {
+    if (o.active && o.expires_on && o.expires_on < todayStr) {
+      o.active = false;
+      try { await apiPatch("offers?id=eq." + o.id, { active: false }); } catch (e) {}
+    }
+  }
   const q = ($("#offers-search").value || "").trim();
   const activeOnly = $("#offers-active-only").checked;
+  const catSel = $("#offers-cat");
+  if (catSel) {
+    const cur = catSel.value;
+    const cats = [...new Set(cacheOffers.map(o => o.category || "أخرى"))];
+    catSel.innerHTML = "<option value=''>كل التصنيفات</option>" + cats.map(ct => `<option value="${esc(ct)}" ${ct === cur ? "selected" : ""}>${esc(ct)}</option>`).join("");
+  }
+  $$("[data-of-kind]").forEach(b => { b.className = "btn small" + (b.dataset.ofKind === offersKindFilter ? "" : " secondary"); });
   let list = cacheOffers;
+  if (offersKindFilter !== "all") list = list.filter(o => (o.offer_kind || "partner") === offersKindFilter);
+  if (catSel && catSel.value) list = list.filter(o => (o.category || "أخرى") === catSel.value);
   if (activeOnly) list = list.filter(o => o.active);
   if (q) list = list.filter(o => (o.title + " " + (o.supplier_name || "") + " " + (o.category || "")).includes(q));
   const canEdit = o => isManager() || me.role === "accounting" || o.created_by_id === me.id;
@@ -3635,7 +3665,7 @@ async function renderOffers() {
     const profit = (o.buy_price != null && o.sell_price != null) ? Number(o.sell_price) - Number(o.buy_price) : null;
     return `<tr>
       <td><strong>#${o.id}</strong></td>
-      <td><strong>${esc(o.title)}</strong><br><span class="muted">${esc(o.category || "")}</span>${o.details ? `<br><span class="muted">${esc(o.details)}</span>` : ""}${o.places ? `<br><span class="muted">الأماكن: ${esc(o.places)}</span>` : ""}</td>
+      <td><strong>${esc(o.title)}</strong><br><span class="muted">${esc(o.category || "")}</span> ${o.offer_kind === "own" ? '<span class="badge b-conf">عرض الوكالة</span>' : '<span class="badge b-pre">عرض عام — شريك</span>'}${o.details ? `<br><span class="muted">${esc(o.details)}</span>` : ""}${o.places ? `<br><span class="muted">الأماكن: ${esc(o.places)}</span>` : ""}</td>
       <td>${esc(o.supplier_name || "—")}${o.supplier_phone ? `<br><span class="ltr">${esc(o.supplier_phone)}</span>` : ""}</td>
       <td>${o.buy_price != null ? fmt(o.buy_price) : "—"}</td>
       <td>${o.sell_price != null ? fmt(o.sell_price) : "—"}</td>
@@ -3645,11 +3675,17 @@ async function renderOffers() {
       <td style="white-space:nowrap">
         ${o.active ? `<button class="btn small green" type="button" data-of-book="${o.id}">حجز لزبون</button>` : ""}
         ${o.supplier_phone ? `<a class="btn small secondary" target="_blank" rel="noopener" href="https://wa.me/${waPhone(o.supplier_phone)}">واتساب المورد</a>` : ""}
-        ${canEdit(o) ? `<button class="btn small secondary" type="button" data-of-edit="${o.id}">تعديل</button> <button class="btn small" type="button" data-of-toggle="${o.id}">${o.active ? "تعطيل" : "تفعيل"}</button>` : ""}
+        ${canEdit(o) ? `<button class="btn small secondary" type="button" data-of-edit="${o.id}">تعديل</button> <button class="btn small" type="button" data-of-toggle="${o.id}">${o.active ? "تعطيل" : "تفعيل"}</button> <button class="btn small red" type="button" data-of-del="${o.id}">حذف</button>` : ""}
       </td></tr>`;
   }).join("")}</table>` : "<p class='muted'>لا توجد عروض بعد — زيد أول عرض بالزر الفوق.</p>";
   $$("#offers-body [data-of-book]").forEach(b => b.addEventListener("click", () => openOfferBook(Number(b.dataset.ofBook))));
   $$("#offers-body [data-of-edit]").forEach(b => b.addEventListener("click", () => openOfferModal(cacheOffers.find(o => o.id === Number(b.dataset.ofEdit)))));
+  $$("#offers-body [data-of-del]").forEach(b => b.addEventListener("click", async () => {
+    const o = cacheOffers.find(x => x.id === Number(b.dataset.ofDel));
+    if (!o || !confirm("حذف العرض نهائيا من الجدول؟ " + o.title)) return;
+    try { await apiDelete("offers?id=eq." + o.id); toast("تحذف العرض من الجدول"); renderOffers(); }
+    catch (e) { toast(e.message); }
+  }));
   $$("#offers-body [data-of-toggle]").forEach(b => b.addEventListener("click", async () => {
     const o = cacheOffers.find(x => x.id === Number(b.dataset.ofToggle));
     if (!o) return;
@@ -3662,26 +3698,30 @@ function openOfferModal(o) {
   $("#of-id").value = o ? o.id : "";
   $("#of-title").value = o ? (o.title || "") : "";
   $("#of-category").value = o ? (o.category || "أخرى") : "أخرى";
+  $("#of-kind").value = o ? (o.offer_kind || "partner") : "partner";
   $("#of-supplier").value = o ? (o.supplier_name || "") : "";
   $("#of-phone").value = o ? (o.supplier_phone || "") : "";
   $("#of-buy").value = o && o.buy_price != null ? o.buy_price : "";
   $("#of-sell").value = o && o.sell_price != null ? o.sell_price : "";
   $("#of-dates").value = o ? (o.dates_text || "") : "";
+  $("#of-expires").value = o ? (o.expires_on || "") : "";
   $("#of-places").value = o ? (o.places || "") : "";
   $("#of-details").value = o ? (o.details || "") : "";
   openModal("#modal-offer");
 }
 $("#btn-offer-add") && $("#btn-offer-add").addEventListener("click", () => openOfferModal(null));
+$$("[data-of-kind]").forEach(b => b.addEventListener("click", () => { offersKindFilter = b.dataset.ofKind; renderOffers(); }));
+$("#offers-cat") && $("#offers-cat").addEventListener("change", () => renderOffers());
 $("#offers-search") && $("#offers-search").addEventListener("input", () => renderOffers());
 $("#offers-active-only") && $("#offers-active-only").addEventListener("change", () => renderOffers());
 $("#form-offer") && $("#form-offer").addEventListener("submit", async ev => {
   ev.preventDefault();
   const payload = {
-    title: $("#of-title").value.trim(), category: $("#of-category").value,
+    title: $("#of-title").value.trim(), category: $("#of-category").value, offer_kind: $("#of-kind").value,
     supplier_name: $("#of-supplier").value.trim() || null, supplier_phone: $("#of-phone").value.trim() || null,
     buy_price: $("#of-buy").value === "" ? null : Number($("#of-buy").value),
     sell_price: $("#of-sell").value === "" ? null : Number($("#of-sell").value),
-    dates_text: $("#of-dates").value.trim() || null, places: $("#of-places").value.trim() || null,
+    dates_text: $("#of-dates").value.trim() || null, expires_on: $("#of-expires").value || null, places: $("#of-places").value.trim() || null,
     details: $("#of-details").value.trim() || null
   };
   try {
@@ -3692,6 +3732,11 @@ $("#form-offer") && $("#form-offer").addEventListener("submit", async ev => {
     closeModal(ev.target); renderOffers();
   } catch (err) { toast(err.message); }
 });
+function offerVisaAuto() {
+  if ($("#of-category").value === "تأشيرات" && $("#of-buy").value !== "") $("#of-sell").value = Number($("#of-buy").value) + 500;
+}
+$("#of-buy") && $("#of-buy").addEventListener("input", offerVisaAuto);
+$("#of-category") && $("#of-category").addEventListener("change", offerVisaAuto);
 async function openOfferBook(offerId) {
   const o = cacheOffers.find(x => x.id === offerId);
   if (!o) return;
