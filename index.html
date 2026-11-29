@@ -799,7 +799,7 @@
         <option value="cash">نقدا — الصندوق</option>
         <option value="bank">بنك / تحويل / CCP</option>
       </select>
-      <label class="flabel">رقم وصل الدفع</label>
+      <label class="flabel">رقم وصل الدفع (يتولد وحدو — تسلسلي ما يوقفش، يتعدل إذا لزم)</label>
       <input id="pay-receipt" class="finput" type="text" required>
       <div class="form-btns">
         <button class="btn green" type="submit">تسجيل الدفع</button>
@@ -3171,11 +3171,17 @@ $("#form-satisfaction").addEventListener("submit", async ev => {
 /* ============================================================
    المحاسبة — تسجيل الدفعات
    ============================================================ */
-function openPaymentModal(b) {
+async function openPaymentModal(b) {
   $("#pay-booking").value = b.id;
   $("#pay-info").textContent = fullName(b.clients || {}) + " — " + (b.service || "") + " — البائعة: " + staffName(b.created_by_id);
-  $("#pay-amount").value = ""; $("#pay-cost").value = 0; $("#pay-receipt").value = "";
+  $("#pay-amount").value = ""; $("#pay-cost").value = 0; $("#pay-receipt").value = "…";
   openModal("#modal-payment");
+  try {
+    const all = await apiGet("payments?select=receipt_number&limit=5000") || [];
+    let maxNum = 0;
+    all.forEach(p => { const n = parseInt(String(p.receipt_number || "").replace(/\D/g, ""), 10); if (!isNaN(n) && n > maxNum) maxNum = n; });
+    $("#pay-receipt").value = String(Math.max(all.length, maxNum) + 1);
+  } catch (e) { $("#pay-receipt").value = ""; }
 }
 $("#form-payment").addEventListener("submit", async ev => {
   ev.preventDefault();
