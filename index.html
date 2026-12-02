@@ -1250,7 +1250,7 @@ const AGENTS = ["وكيل العمرة", "وكيل التذاكر", "وكيل ج
 let me = null;            // الموظف الحالي
 
 /* Build watchdog: reload once when a newer build is deployed (version.txt). */
-const BUILD_ID = "20261202-0930";
+const BUILD_ID = "20261202-1015";
 async function checkBuildUpdate() {
   try {
     const r = await fetch("version.txt?ts=" + Date.now(), { cache: "no-store" });
@@ -1460,9 +1460,9 @@ function permTab(emp, id) {
 }
 function canTab(id) { return permTab(me, id); }
 function clientsScope() {
-  if (!me || me.role === "manager") return "all";
+  if (!me || me.role === "manager" || me.role === "accounting") return "all";
   const p = me.permissions || {};
-  return p.clients_scope === "own" ? "own" : "all";
+  return p.clients_scope === "all" ? "all" : "own";
 }
 const TABS = [
   { id: "home",          label: "الرئيسية",     show: () => canTab("home") },
